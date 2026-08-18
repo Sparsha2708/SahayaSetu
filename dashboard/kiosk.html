@@ -1,349 +1,427 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>SahayaSetu — Camp Telemetry Kiosk (ESP-NOW)</title>
-<style>
-  * { box-sizing: border-box; }
-  body {
-    margin: 0;
-    font-family: Arial, Helvetica, sans-serif;
-    font-size: 16px;
-    color: #111;
-    background: #ffffff;
-  }
-  header {
-    background: #14532d;
-    color: #fff;
-    padding: 14px 16px;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    flex-wrap: wrap;
-    gap: 8px;
-  }
-  header h1 { font-size: 18px; margin: 0; }
-  header .nav-links { display: flex; align-items: center; gap: 10px; }
-  header .nav-links a {
-    color: #fff;
-    background: rgba(255,255,255,0.2);
-    border: 1px solid rgba(255,255,255,0.4);
-    padding: 6px 12px;
-    font-size: 13px;
-    font-weight: bold;
-    text-decoration: none;
-  }
-  header .nav-links a:hover { background: rgba(255,255,255,0.3); }
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SahayaSetu — Camp Telemetry Kiosk (ESP-NOW)</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
 
-  main { max-width: 900px; margin: 0 auto; padding: 16px; }
+    body {
+      margin: 0;
+      font-family: Arial, Helvetica, sans-serif;
+      font-size: 16px;
+      color: #111;
+      background: #ffffff;
+    }
 
-  fieldset {
-    border: 1px solid #999;
-    margin-bottom: 16px;
-    padding: 14px;
-    background: #fff;
-  }
-  legend { font-weight: bold; font-size: 16px; padding: 0 6px; }
+    header {
+      background: #14532d;
+      color: #fff;
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
 
-  .field-row {
-    display: grid;
-    grid-template-columns: 1fr;
-    gap: 12px;
-    margin-bottom: 10px;
-  }
-  @media (min-width: 640px) {
-    .field-row.two-col { grid-template-columns: 1fr 1fr; }
-  }
+    header h1 {
+      font-size: 18px;
+      margin: 0;
+    }
 
-  label { display: block; font-weight: bold; margin-bottom: 4px; font-size: 14px; }
-  .hint { font-weight: normal; color: #555; font-size: 12px; }
+    header .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
 
-  input[type=text], input[type=number], select {
-    width: 100%;
-    padding: 10px;
-    font-size: 16px;
-    border: 1px solid #888;
-    background: #fff;
-  }
+    header .nav-links a {
+      color: #fff;
+      background: rgba(255, 255, 255, 0.2);
+      border: 1px solid rgba(255, 255, 255, 0.4);
+      padding: 6px 12px;
+      font-size: 13px;
+      font-weight: bold;
+      text-decoration: none;
+    }
 
-  .checkbox-container {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    padding: 10px;
-    background: #f4f9f5;
-    border: 1px solid #c2e0cf;
-    margin-top: 10px;
-  }
-  .checkbox-container input { width: 20px; height: 20px; }
-  .checkbox-container label { margin: 0; font-size: 15px; cursor: pointer; }
+    header .nav-links a:hover {
+      background: rgba(255, 255, 255, 0.3);
+    }
 
-  .status-bar {
-    background: #f0f4f1;
-    border: 1px solid #ccc;
-    padding: 10px 14px;
-    margin-bottom: 16px;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    flex-wrap: wrap;
-    gap: 10px;
-  }
-  .status-pill {
-    font-weight: bold;
-    font-size: 13px;
-    padding: 4px 10px;
-    border: 1px solid #999;
-    background: #fff;
-  }
-  .status-pill.online { background: #dcfce7; color: #14532d; border-color: #16a34a; }
+    main {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 16px;
+    }
 
-  button.btn-connect {
-    font-size: 14px;
-    padding: 8px 14px;
-    cursor: pointer;
-    background: #ffffff;
-    border: 1px solid #333;
-    font-weight: bold;
-  }
-  button.btn-connect:hover { background: #e5e5e5; }
+    fieldset {
+      border: 1px solid #999;
+      margin-bottom: 16px;
+      padding: 14px;
+      background: #fff;
+    }
 
-  .transmit-btn {
-    width: 100%;
-    background: #14532d;
-    color: #fff;
-    border: none;
-    padding: 16px;
-    font-size: 18px;
-    font-weight: bold;
-    cursor: pointer;
-    margin-top: 10px;
-  }
-  .transmit-btn:hover { background: #0f3f22; }
+    legend {
+      font-weight: bold;
+      font-size: 16px;
+      padding: 0 6px;
+    }
 
-  .console-box {
-    background: #111;
-    color: #4ade80;
-    font-family: Consolas, monospace;
-    font-size: 13px;
-    padding: 12px;
-    height: 220px;
-    overflow-y: auto;
-    border: 1px solid #333;
-    white-space: pre-wrap;
-    line-height: 1.5;
-  }
-  .c-time { color: #888; }
-  .c-err { color: #f87171; }
-  .c-succ { color: #4ade80; font-weight: bold; }
-  .c-info { color: #60a5fa; }
-</style>
+    .field-row {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+      margin-bottom: 10px;
+    }
+
+    @media (min-width: 640px) {
+      .field-row.two-col {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    label {
+      display: block;
+      font-weight: bold;
+      margin-bottom: 4px;
+      font-size: 14px;
+    }
+
+    .hint {
+      font-weight: normal;
+      color: #555;
+      font-size: 12px;
+    }
+
+    input[type=text],
+    input[type=number],
+    select {
+      width: 100%;
+      padding: 10px;
+      font-size: 16px;
+      border: 1px solid #888;
+      background: #fff;
+    }
+
+    .checkbox-container {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px;
+      background: #f4f9f5;
+      border: 1px solid #c2e0cf;
+      margin-top: 10px;
+    }
+
+    .checkbox-container input {
+      width: 20px;
+      height: 20px;
+    }
+
+    .checkbox-container label {
+      margin: 0;
+      font-size: 15px;
+      cursor: pointer;
+    }
+
+    .status-bar {
+      background: #f0f4f1;
+      border: 1px solid #ccc;
+      padding: 10px 14px;
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .status-pill {
+      font-weight: bold;
+      font-size: 13px;
+      padding: 4px 10px;
+      border: 1px solid #999;
+      background: #fff;
+    }
+
+    .status-pill.online {
+      background: #dcfce7;
+      color: #14532d;
+      border-color: #16a34a;
+    }
+
+    button.btn-connect {
+      font-size: 14px;
+      padding: 8px 14px;
+      cursor: pointer;
+      background: #ffffff;
+      border: 1px solid #333;
+      font-weight: bold;
+    }
+
+    button.btn-connect:hover {
+      background: #e5e5e5;
+    }
+
+    .transmit-btn {
+      width: 100%;
+      background: #14532d;
+      color: #fff;
+      border: none;
+      padding: 16px;
+      font-size: 18px;
+      font-weight: bold;
+      cursor: pointer;
+      margin-top: 10px;
+    }
+
+    .transmit-btn:hover {
+      background: #0f3f22;
+    }
+
+    .console-box {
+      background: #111;
+      color: #4ade80;
+      font-family: Consolas, monospace;
+      font-size: 13px;
+      padding: 12px;
+      height: 220px;
+      overflow-y: auto;
+      border: 1px solid #333;
+      white-space: pre-wrap;
+      line-height: 1.5;
+    }
+
+    .c-time {
+      color: #888;
+    }
+
+    .c-err {
+      color: #f87171;
+    }
+
+    .c-succ {
+      color: #4ade80;
+      font-weight: bold;
+    }
+
+    .c-info {
+      color: #60a5fa;
+    }
+  </style>
 </head>
+
 <body>
 
-<header>
-  <div>
-    <h1>SahayaSetu — Camp Telemetry Kiosk (ESP-NOW)</h1>
-    <div style="font-size:12px; opacity:0.9;">Path B: Coordinator Manual Summary → ESP-NOW Mesh</div>
-  </div>
-  <div class="nav-links">
-    <a href="../SahayaSetu_Patient_Registration_Kiosk.html">← Patient Registration Kiosk</a>
-    <a href="gov_dashboard.html">🏛️ Supabase Gov Dashboard →</a>
-    <a href="index.html">District Mesh Dashboard →</a>
-  </div>
-</header>
-
-<main>
-  <!-- Serial Status Bar -->
-  <div class="status-bar">
+  <header>
     <div>
-      <strong>USB Serial Connection Status:</strong>
-      <span id="serialStatusPill" class="status-pill">🔴 Disconnected</span>
+      <h1>SahayaSetu — Camp Telemetry Kiosk (ESP-NOW)</h1>
+      <div style="font-size:12px; opacity:0.9;">Path B: Coordinator Manual Summary → ESP-NOW Mesh</div>
     </div>
-    <button type="button" class="btn-connect" onclick="toggleSerialConnection()">🔌 Connect ESP32 Serial</button>
-  </div>
+    <div class="nav-links">
+      <a href="../SahayaSetu_Patient_Registration_Kiosk.html">← Patient Registration Kiosk</a>
+      <a href="gov_dashboard.html">🏛️ Supabase Gov Dashboard →</a>
+      <a href="index.html">District Mesh Dashboard →</a>
+    </div>
+  </header>
 
-  <form onsubmit="event.preventDefault(); transmitPacket();">
+  <main>
+    <!-- Serial Status Bar -->
+    <div class="status-bar">
+      <div>
+        <strong>USB Serial Connection Status:</strong>
+        <span id="serialStatusPill" class="status-pill">🔴 Disconnected</span>
+      </div>
+      <button type="button" class="btn-connect" onclick="toggleSerialConnection()">🔌 Connect ESP32 Serial</button>
+    </div>
+
+    <form onsubmit="event.preventDefault(); transmitPacket();">
+      <fieldset>
+        <legend>Camp Location & Coordinator Identity</legend>
+        <div class="field-row two-col">
+          <div>
+            <label for="shelterIdSelect">Shelter ID (Camp)</label>
+            <select id="shelterIdSelect">
+              <option value="CAMP-A">CAMP-A (Laptop 1 / Node A)</option>
+              <option value="CAMP-B">CAMP-B (Laptop 2 / Node B)</option>
+              <option value="CAMP-C">CAMP-C</option>
+              <option value="CAMP-D">CAMP-D</option>
+            </select>
+          </div>
+          <div>
+            <label for="coordIdInput">Coordinator ID / Name</label>
+            <input type="text" id="coordIdInput" value="CORD-101 (Anish)" placeholder="e.g. CORD-101">
+          </div>
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend>Shelter Summary Metrics (Coordinator-Attested)</legend>
+        <div class="field-row">
+          <div>
+            <label for="headcountInput">Total Shelter Headcount</label>
+            <input type="number" id="headcountInput" value="145" min="1" max="10000" required>
+          </div>
+        </div>
+
+        <div class="field-row two-col">
+          <div>
+            <label for="waterDaysInput">Water Days Remaining</label>
+            <input type="number" id="waterDaysInput" value="2" min="0" max="30" required>
+          </div>
+          <div>
+            <label for="foodDaysInput">Food Days Remaining</label>
+            <input type="number" id="foodDaysInput" value="3" min="0" max="30" required>
+          </div>
+        </div>
+
+        <div class="field-row">
+          <div>
+            <label for="medicalInput">Critical Medical Emergency Count</label>
+            <input type="number" id="medicalInput" value="1" min="0" max="100" required>
+          </div>
+        </div>
+
+        <div class="checkbox-container">
+          <input type="checkbox" id="verifiedCheck" checked>
+          <label for="verifiedCheck">Attested & Verified by Designated Shelter Coordinator</label>
+        </div>
+      </fieldset>
+
+      <button type="submit" class="transmit-btn">🚀 Transmit Summary Telemetry over Serial (ESP-NOW Mesh)</button>
+    </form>
+
+    <br>
+
     <fieldset>
-      <legend>Camp Location & Coordinator Identity</legend>
-      <div class="field-row two-col">
-        <div>
-          <label for="shelterIdSelect">Shelter ID (Camp)</label>
-          <select id="shelterIdSelect">
-            <option value="CAMP-A">CAMP-A (Laptop 1 / Node A)</option>
-            <option value="CAMP-B">CAMP-B (Laptop 2 / Node B)</option>
-            <option value="CAMP-C">CAMP-C</option>
-            <option value="CAMP-D">CAMP-D</option>
-          </select>
-        </div>
-        <div>
-          <label for="coordIdInput">Coordinator ID / Name</label>
-          <input type="text" id="coordIdInput" value="CORD-101 (Anish)" placeholder="e.g. CORD-101">
-        </div>
-      </div>
+      <legend>ESP32 Serial Protocol Console</legend>
+      <div class="console-box" id="consoleBox">[SYS] SahayaSetu Camp Telemetry Kiosk Ready.
+        [SYS] Click "Connect ESP32 Serial" to attach your ESP32 board (Node A or Node B).</div>
     </fieldset>
+  </main>
 
-    <fieldset>
-      <legend>Shelter Summary Metrics (Coordinator-Attested)</legend>
-      <div class="field-row">
-        <div>
-          <label for="headcountInput">Total Shelter Headcount</label>
-          <input type="number" id="headcountInput" value="145" min="1" max="10000" required>
-        </div>
-      </div>
+  <script>
+    let port = null;
+    let writer = null;
+    let reader = null;
+    let keepReading = false;
 
-      <div class="field-row two-col">
-        <div>
-          <label for="waterDaysInput">Water Days Remaining</label>
-          <input type="number" id="waterDaysInput" value="2" min="0" max="30" required>
-        </div>
-        <div>
-          <label for="foodDaysInput">Food Days Remaining</label>
-          <input type="number" id="foodDaysInput" value="3" min="0" max="30" required>
-        </div>
-      </div>
-
-      <div class="field-row">
-        <div>
-          <label for="medicalInput">Critical Medical Emergency Count</label>
-          <input type="number" id="medicalInput" value="1" min="0" max="100" required>
-        </div>
-      </div>
-
-      <div class="checkbox-container">
-        <input type="checkbox" id="verifiedCheck" checked>
-        <label for="verifiedCheck">Attested & Verified by Designated Shelter Coordinator</label>
-      </div>
-    </fieldset>
-
-    <button type="submit" class="transmit-btn">🚀 Transmit Summary Telemetry over Serial (ESP-NOW Mesh)</button>
-  </form>
-
-  <br>
-
-  <fieldset>
-    <legend>ESP32 Serial Protocol Console</legend>
-    <div class="console-box" id="consoleBox">[SYS] SahayaSetu Camp Telemetry Kiosk Ready.
-[SYS] Click "Connect ESP32 Serial" to attach your ESP32 board (Node A or Node B).</div>
-  </fieldset>
-</main>
-
-<script>
-  let port = null;
-  let writer = null;
-  let reader = null;
-  let keepReading = false;
-
-  function log(msg, cls = '') {
-    const box = document.getElementById('consoleBox');
-    const timeStr = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
-    const line = `<span class="c-time">[${timeStr}]</span> <span class="${cls}">${msg}</span>\n`;
-    box.innerHTML += line;
-    box.scrollTop = box.scrollHeight;
-  }
-
-  async function toggleSerialConnection() {
-    if (port) {
-      keepReading = false;
-      if (reader) await reader.cancel();
-      if (writer) await writer.close();
-      await port.close();
-      port = null; writer = null; reader = null;
-      document.getElementById('serialStatusPill').className = 'status-pill';
-      document.getElementById('serialStatusPill').innerHTML = '🔴 Disconnected';
-      log('Disconnected from ESP32 Serial port.', 'c-info');
-      return;
+    function log(msg, cls = '') {
+      const box = document.getElementById('consoleBox');
+      const timeStr = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+      const line = `<span class="c-time">[${timeStr}]</span> <span class="${cls}">${msg}</span>\n`;
+      box.innerHTML += line;
+      box.scrollTop = box.scrollHeight;
     }
 
-    if (!("serial" in navigator)) {
-      alert("Web Serial API is not supported in this browser. Please use Chrome, Edge, Brave, or Opera.");
-      return;
-    }
+    async function toggleSerialConnection() {
+      if (port) {
+        keepReading = false;
+        if (reader) await reader.cancel();
+        if (writer) await writer.close();
+        await port.close();
+        port = null; writer = null; reader = null;
+        document.getElementById('serialStatusPill').className = 'status-pill';
+        document.getElementById('serialStatusPill').innerHTML = '🔴 Disconnected';
+        log('Disconnected from ESP32 Serial port.', 'c-info');
+        return;
+      }
 
-    try {
-      log('Requesting USB Serial Port from browser...', 'c-info');
-      port = await navigator.serial.requestPort();
-      await port.open({ baudRate: 115200 });
-
-      const textEncoder = new TextEncoderStream();
-      textEncoder.readable.pipeTo(port.writable);
-      writer = textEncoder.writable.getWriter();
-
-      document.getElementById('serialStatusPill').className = 'status-pill online';
-      document.getElementById('serialStatusPill').innerHTML = '🟢 Connected @ 115200 Baud';
-      log('Successfully connected to ESP32 Serial port @ 115200 baud!', 'c-succ');
-
-      listenSerial();
-    } catch (err) {
-      log('Serial connection failed: ' + err.message, 'c-err');
-    }
-  }
-
-  async function listenSerial() {
-    keepReading = true;
-    while (port && port.readable && keepReading) {
-      const textDecoder = new TextDecoderStream();
-      const readableStreamClosed = port.readable.pipeTo(textDecoder.writable);
-      reader = textDecoder.readable.getReader();
+      if (!("serial" in navigator)) {
+        alert("Web Serial API is not supported in this browser. Please use Chrome, Edge, Brave, or Opera.");
+        return;
+      }
 
       try {
-        while (true) {
-          const { value, done } = await reader.read();
-          if (done) break;
-          if (value) {
-            log('[ESP32 RX] ' + value.trim(), 'c-info');
+        log('Requesting USB Serial Port from browser...', 'c-info');
+        port = await navigator.serial.requestPort();
+        await port.open({ baudRate: 115200 });
+
+        const textEncoder = new TextEncoderStream();
+        textEncoder.readable.pipeTo(port.writable);
+        writer = textEncoder.writable.getWriter();
+
+        document.getElementById('serialStatusPill').className = 'status-pill online';
+        document.getElementById('serialStatusPill').innerHTML = '🟢 Connected @ 115200 Baud';
+        log('Successfully connected to ESP32 Serial port @ 115200 baud!', 'c-succ');
+
+        listenSerial();
+      } catch (err) {
+        log('Serial connection failed: ' + err.message, 'c-err');
+      }
+    }
+
+    async function listenSerial() {
+      keepReading = true;
+      while (port && port.readable && keepReading) {
+        const textDecoder = new TextDecoderStream();
+        const readableStreamClosed = port.readable.pipeTo(textDecoder.writable);
+        reader = textDecoder.readable.getReader();
+
+        try {
+          while (true) {
+            const { value, done } = await reader.read();
+            if (done) break;
+            if (value) {
+              log('[ESP32 RX] ' + value.trim(), 'c-info');
+            }
           }
+        } catch (err) {
+          log('Error reading serial: ' + err.message, 'c-err');
+        } finally {
+          reader.releaseLock();
         }
-      } catch (err) {
-        log('Error reading serial: ' + err.message, 'c-err');
-      } finally {
-        reader.releaseLock();
       }
     }
-  }
 
-  async function transmitPacket() {
-    const payload = {
-      shelter_id: document.getElementById('shelterIdSelect').value,
-      coordinator_id: document.getElementById('coordIdInput').value.trim() || 'CORD-101',
-      headcount: parseInt(document.getElementById('headcountInput').value) || 0,
-      water_days: parseInt(document.getElementById('waterDaysInput').value) || 0,
-      food_days: parseInt(document.getElementById('foodDaysInput').value) || 0,
-      medical_emergencies: parseInt(document.getElementById('medicalInput').value) || 0,
-      is_verified: document.getElementById('verifiedCheck').checked ? 1 : 0
-    };
+    async function transmitPacket() {
+      const payload = {
+        camp_id: document.getElementById('shelterIdSelect').value,
+        coordinator_id: document.getElementById('coordIdInput').value.trim() || 'CORD-101',
+        headcount: parseInt(document.getElementById('headcountInput').value) || 0,
+        water_days: parseInt(document.getElementById('waterDaysInput').value) || 0,
+        food_days: parseInt(document.getElementById('foodDaysInput').value) || 0,
+        medical_emergencies: parseInt(document.getElementById('medicalInput').value) || 0,
+        is_verified: document.getElementById('verifiedCheck').checked ? 1 : 0
+      };
 
-    const jsonStr = JSON.stringify(payload);
-    log('Preparing packet transmission...', 'c-info');
-    log('JSON Payload -> ' + jsonStr);
+      const jsonStr = JSON.stringify(payload);
+      log('Preparing packet transmission...', 'c-info');
+      log('JSON Payload -> ' + jsonStr);
 
-    if (writer) {
-      try {
-        await writer.write(jsonStr + '\n');
-        log('🔌 [SENT VIA SERIAL] Successfully transmitted JSON string to USB Serial port!', 'c-succ');
-      } catch (err) {
-        log('Failed to write to Serial port: ' + err.message, 'c-err');
-      }
-    } else {
-      log('⚠️ Serial port not connected. Falling back to direct HTTP POST to server.js...', 'c-info');
-      try {
-        const res = await fetch('/api/telemetry', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: jsonStr
-        });
-        const data = await res.json();
-        if (res.ok) {
-          log('🌐 [FALLBACK: SENT VIA HTTP] Direct HTTP POST Success -> Ingested Record ID: #' + data.record_id, 'c-succ');
-        } else {
-          log('HTTP POST Error: ' + (data.error || 'Server returned error'), 'c-err');
+      if (writer) {
+        try {
+          await writer.write(jsonStr + '\n');
+          log('🔌 [SENT VIA SERIAL] Successfully transmitted JSON string to USB Serial port!', 'c-succ');
+        } catch (err) {
+          log('Failed to write to Serial port: ' + err.message, 'c-err');
         }
-      } catch (err) {
-        log('HTTP POST Network Error: ' + err.message, 'c-err');
+      } else {
+        log('⚠️ Serial port not connected. Falling back to direct HTTP POST to server.js...', 'c-info');
+        try {
+          const res = await fetch('/api/telemetry', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: jsonStr
+          });
+          const data = await res.json();
+          if (res.ok) {
+            log('🌐 [FALLBACK: SENT VIA HTTP] Direct HTTP POST Success -> Ingested Record ID: #' + data.record_id, 'c-succ');
+          } else {
+            log('HTTP POST Error: ' + (data.error || 'Server returned error'), 'c-err');
+          }
+        } catch (err) {
+          log('HTTP POST Network Error: ' + err.message, 'c-err');
+        }
       }
     }
-  }
-</script>
+  </script>
 </body>
+
 </html>
