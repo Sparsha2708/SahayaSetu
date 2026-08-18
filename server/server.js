@@ -180,6 +180,28 @@ app.get('/api/alerts', (req, res) => {
   res.json({ alert_count: alerts.length, alerts });
 });
 
+// Patient Record Cloud Ingestion (Path A: Direct Kiosk -> Cloud Server Sync)
+let patientRecordsStore = [];
+
+app.post('/api/patients', (req, res) => {
+  const body = req.body;
+  const newRecords = Array.isArray(body.records) ? body.records : [body];
+
+  newRecords.forEach(r => {
+    patientRecordsStore.push({
+      ...r,
+      synced_at: new Date().toISOString()
+    });
+  });
+
+  console.log(`[SERVER] ☁️ Path A Cloud Sync Ingested ${newRecords.length} patient registration record(s). Total: ${patientRecordsStore.length}`);
+  res.status(201).json({ status: 'success', synced_count: newRecords.length });
+});
+
+app.get('/api/patients', (req, res) => {
+  res.json({ count: patientRecordsStore.length, records: patientRecordsStore });
+});
+
 app.get('/health', (req, res) => {
   res.json({ status: 'ok', uptime: process.uptime(), timestamp: new Date().toISOString() });
 });

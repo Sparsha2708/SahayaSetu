@@ -18,19 +18,23 @@
     background: #14532d;
     color: #fff;
     padding: 14px 16px;
+  header .nav-links {
     display: flex;
     align-items: center;
-    justify-content: space-between;
-    flex-wrap: wrap;
-    gap: 8px;
+    gap: 10px;
   }
-  header h1 { font-size: 18px; margin: 0; }
-  header .kiosk-info { font-size: 13px; }
-  header .kiosk-info button {
-    margin-left: 8px;
-    font-size: 12px;
-    padding: 4px 8px;
+  header .nav-links a, header .nav-links button {
+    color: #fff;
+    background: rgba(255,255,255,0.2);
+    border: 1px solid rgba(255,255,255,0.4);
+    padding: 6px 12px;
+    font-size: 13px;
+    font-weight: bold;
+    text-decoration: none;
     cursor: pointer;
+  }
+  header .nav-links a:hover, header .nav-links button:hover {
+    background: rgba(255,255,255,0.3);
   }
 
   main { max-width: 900px; margin: 0 auto; padding: 16px; }
@@ -127,10 +131,16 @@
 <body>
 
 <header>
-  <h1>SahayaSetu — Patient Registration Kiosk</h1>
-  <div class="kiosk-info">
-    This kiosk: <strong id="kioskCampLabel">—</strong>
-    <button type="button" id="changeCampBtn">Change</button>
+  <div>
+    <h1>SahayaSetu — Patient Registration Kiosk</h1>
+    <div class="kiosk-info" style="margin-top:4px;">
+      This kiosk: <strong id="kioskCampLabel">—</strong>
+      <button type="button" id="changeCampBtn">Change</button>
+    </div>
+  </div>
+  <div class="nav-links">
+    <button type="button" id="syncCloudBtn">☁️ Sync to Cloud (0 Unsynced)</button>
+    <a href="dashboard/kiosk.html">Camp Telemetry Kiosk (ESP-NOW) →</a>
   </div>
 </header>
 
@@ -469,13 +479,15 @@
       Medication_Need: medText,
       Emergency_Contact: el('emergencyContact').value.trim(),
       Camp_ID: campVal,
-      Timestamp: el('timestamp').value
+      Timestamp: el('timestamp').value,
+      synced: false
     };
 
     const records = getRecords();
     records.push(record);
     saveRecords(records);
     renderRecords();
+    updateSyncCounter();
 
     showConfirm(`Saved: ${record.Name} (${record.Patient_ID})`);
     el('patientForm').reset();
@@ -483,6 +495,110 @@
     resetIdAndTimestamp();
     el('name').focus();
   });
+
+  // ---------- Cloud Sync (Path A: Patient Records -> Cloud Server) ----------
+  // ---------- Cloud Sync Config (Supabase / Local Backend) ----------
+  // To sync directly to your live Supabase database:
+  // 1. Set SUPABASE_URL (e.g. "https://xyzcompany.supabase.co")
+  // 2. Set SUPABASE_ANON_KEY (from Supabase Dashboard > Project Settings > API)
+  const SUPABASE_URL = "https://fhgktczuremvbgynelmo.supabase.co";
+  const SUPABASE_ANON_KEY = "sb_publishable_f_jNci2ZW-j_uhe3KQ8ERg_iPaOY5xZ";
+
+  function updateSyncCounter() {
+    const records = getRecords();
+    const unsyncedCount = records.filter(r => !r.synced).length;
+    const btn = el('syncCloudBtn');
+    if (btn) {
+      btn.textContent = `☁️ Sync to Cloud (${unsyncedCount} Unsynced)`;
+      btn.style.background = unsyncedCount > 0 ? '#10b981' : 'rgba(255,255,255,0.2)';
+    }
+  }
+
+  async function syncToCloud() {
+    let records = getRecords();
+    let unsynced = records.filter(r => !r.synced);
+
+    if (unsynced.length === 0) {
+      if (records.length === 0) {
+        alert('No patient records saved on this kiosk yet. Register a patient first!');
+        return;
+      }
+      if (confirm('All records on this kiosk are already marked as synced. Do you want to force re-sync ALL ' + records.length + ' local patient record(s) to Supabase?')) {
+        unsynced = records;
+      } else {
+        return;
+      }
+    }
+
+    if (!navigator.onLine) {
+      alert('⚠️ No Wi-Fi / Internet connection detected. Data remains stored locally on this kiosk.');
+      return;
+    }
+
+    const isSupabaseConfigured = SUPABASE_URL.startsWith('http') && SUPABASE_ANON_KEY !== "YOUR_SUPABASE_ANON_KEY";
+    const targetName = isSupabaseConfigured ? "Supabase Cloud DB" : "Local Server";
+
+    showConfirm(`Attempting Cloud Sync for ${unsynced.length} record(s) to ${targetName}...`);
+
+    try {
+      let res;
+      if (isSupabaseConfigured) {
+        // Format payload keys to lowercase for Supabase table
+        const supabasePayload = unsynced.map(r => ({
+          patient_id: r.Patient_ID,
+          name: r.Name,
+          age: parseInt(r.Age) || null,
+          sex: r.Sex,
+          spo2: r.SpO2,
+          heart_rate: r.Heart_Rate,
+          systolic_bp: r.Systolic_BP,
+          diastolic_bp: r.Diastolic_BP,
+          body_temperature: r.Body_Temperature,
+          symptoms: r.Symptoms,
+          injury: r.Injury,
+          consciousness: r.Consciousness,
+          existing_conditions: r.Existing_Conditions,
+          medication_need: r.Medication_Need,
+          emergency_contact: r.Emergency_Contact,
+          camp_id: r.Camp_ID,
+          timestamp: r.Timestamp
+        }));
+
+        res = await fetch(`${SUPABASE_URL.replace(/\/$/, '')}/rest/v1/patients`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'apikey': SUPABASE_ANON_KEY,
+            'Authorization': `Bearer ${SUPABASE_ANON_KEY}`,
+            'Prefer': 'return=representation'
+          },
+          body: JSON.stringify(supabasePayload)
+        });
+      } else {
+        // Fallback to local server.js
+        res = await fetch('/api/patients', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ records: unsynced })
+        });
+      }
+
+      if (res.ok) {
+        records.forEach(r => { r.synced = true; });
+        saveRecords(records);
+        renderRecords();
+        updateSyncCounter();
+        showConfirm(`✅ Successfully synced ${unsynced.length} patient record(s) to ${targetName}!`);
+      } else {
+        const errText = await res.text();
+        alert(`Cloud Sync Failed (${targetName}): ` + errText);
+      }
+    } catch (err) {
+      alert(`Cloud Sync Error (${targetName}): ` + err.message + '. Records remain safely stored locally.');
+    }
+  }
+
+  el('syncCloudBtn').addEventListener('click', syncToCloud);
 
   // ---------- Export ----------
   function download(filename, text){
@@ -518,6 +634,7 @@
     if (confirm('Delete ALL records saved on this kiosk? This cannot be undone. Export first if you need a copy.')) {
       saveRecords([]);
       renderRecords();
+      updateSyncCounter();
     }
   });
 
@@ -525,6 +642,7 @@
   applyKioskCamp();
   resetIdAndTimestamp();
   renderRecords();
+  updateSyncCounter();
 })();
 </script>
 </body>
