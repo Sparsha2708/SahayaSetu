@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SahayaSetu — Patient Registration</title>
+<style>
+  /* Plain, functional styling only. No animations, gradients, or shadows. */
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 16px;
+    color: #111;
+    background: #ffffff;
+  }
+  header {
+    background: #14532d;
+    color: #fff;
+    padding: 14px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  header h1 { font-size: 18px; margin: 0; }
+  header .kiosk-info { font-size: 13px; }
+  header .kiosk-info button {
+    margin-left: 8px;
+    font-size: 12px;
+    padding: 4px 8px;
+    cursor: pointer;
+  }
+
+  main { max-width: 900px; margin: 0 auto; padding: 16px; }
+
+  fieldset {
+    border: 1px solid #999;
+    margin-bottom: 16px;
+    padding: 12px;
+  }
+  legend { font-weight: bold; font-size: 16px; padding: 0 6px; }
+
+  .field-row {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 12px;
+    margin-bottom: 10px;
+  }
+  @media (min-width: 640px) {
+    .field-row.two-col { grid-template-columns: 1fr 1fr; }
+    .field-row.three-col { grid-template-columns: 1fr 1fr 1fr; }
+  }
+
+  label { display: block; font-weight: bold; margin-bottom: 4px; font-size: 14px; }
+  .hint { font-weight: normal; color: #555; font-size: 12px; }
+
+  input[type=text], input[type=number], input[type=tel], select, textarea {
+    width: 100%;
+    padding: 10px;
+    font-size: 16px;
+    border: 1px solid #888;
+    background: #fff;
+  }
+  input[readonly] { background: #eee; }
+
+  .checkbox-list { display: flex; flex-wrap: wrap; gap: 10px 20px; }
+  .checkbox-list label {
+    font-weight: normal;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 15px;
+  }
+  .checkbox-list input { width: 20px; height: 20px; }
+
+  .radio-list { display: flex; gap: 20px; }
+  .radio-list label { font-weight: normal; display: flex; align-items: center; gap: 6px; }
+  .radio-list input { width: 20px; height: 20px; }
+
+  button {
+    font-size: 16px;
+    padding: 12px 18px;
+    cursor: pointer;
+    border: 1px solid #333;
+    background: #f0f0f0;
+  }
+  button:hover { background: #e2e2e2; }
+
+  .save-btn {
+    width: 100%;
+    background: #14532d;
+    color: #fff;
+    border: none;
+    padding: 16px;
+    font-size: 18px;
+    font-weight: bold;
+  }
+  .save-btn:hover { background: #0f3f22; }
+
+  .confirm-msg {
+    display: none;
+    background: #e6f4ea;
+    border: 1px solid #14532d;
+    padding: 10px;
+    margin-bottom: 14px;
+    font-weight: bold;
+  }
+  .confirm-msg.show { display: block; }
+
+  #recordsSection { margin-top: 30px; border-top: 3px solid #333; padding-top: 16px; }
+  #recordsSection h2 { font-size: 16px; }
+  .records-actions { margin-bottom: 10px; display: flex; gap: 8px; flex-wrap: wrap; }
+
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th, td { border: 1px solid #999; padding: 6px 8px; text-align: left; }
+  th { background: #eee; }
+  td.actions { white-space: nowrap; }
+  td.actions button { padding: 4px 8px; font-size: 12px; }
+
+  .empty-note { color: #555; font-size: 13px; padding: 8px 0; }
+
+  footer { text-align: center; font-size: 11px; color: #777; padding: 20px 0 30px; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>SahayaSetu — Patient Registration Kiosk</h1>
+  <div class="kiosk-info">
+    This kiosk: <strong id="kioskCampLabel">—</strong>
+    <button type="button" id="changeCampBtn">Change</button>
+  </div>
+</header>
+
+<main>
+
+  <div class="confirm-msg" id="confirmMsg"></div>
+
+  <form id="patientForm">
+
+    <fieldset>
+      <legend>Patient Identity</legend>
+
+      <div class="field-row two-col">
+        <div>
+          <label for="patientId">Patient ID</label>
+          <input type="text" id="patientId" readonly>
+        </div>
+        <div>
+          <label for="campId">Camp ID</label>
+          <select id="campId" required>
+            <option value="CAMP-A">CAMP-A</option>
+            <option value="CAMP-B">CAMP-B</option>
+            <option value="CAMP-C">CAMP-C</option>
+            <option value="CAMP-D">CAMP-D</option>
+            <option value="CAMP-E">CAMP-E</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="field-row two-col">
+        <div>
+          <label for="name">Full Name *</label>
+          <input type="text" id="name" required placeholder="e.g. Ravi Kumar">
+        </div>
+        <div>
+          <label for="emergencyContact">Emergency Contact</label>
+          <input type="tel" id="emergencyContact" placeholder="e.g. 9876543210">
+        </div>
+      </div>
+
+      <div class="field-row three-col">
+        <div>
+          <label for="age">Age *</label>
+          <input type="number" id="age" required min="0" max="120" placeholder="e.g. 34">
+        </div>
+        <div>
+          <label for="sex">Sex *</label>
+          <select id="sex" required>
+            <option value="">Select</option>
+            <option>Male</option>
+            <option>Female</option>
+            <option>Other</option>
+          </select>
+        </div>
+        <div>
+          <label for="timestamp">Registered At</label>
+          <input type="text" id="timestamp" readonly>
+        </div>
+      </div>
+    </fieldset>
+
+    <fieldset>
+      <legend>Vitals</legend>
+      <div class="field-row three-col">
+        <div>
+          <label for="spo2">SpO2 (%)</label>
+          <input type="number" id="spo2" min="0" max="100" placeholder="e.g. 96">
+        </div>
+        <div>
+          <label for="heartRate">Heart Rate (bpm)</label>
+          <input type="number" id="heartRate" min="0" max="300" placeholder="e.g. 88">
+        </div>
+        <div>
+          <label for="bodyTemp">Body Temperature (°F)</label>
+          <input type="number" step="0.1" id="bodyTemp" placeholder="e.g. 99.5">
+        </div>
+      </div>
+      <div class="field-row three-col">
+        <div>
+          <label for="systolicBp">Systolic BP</label>
+          <input type="number" id="systolicBp" min="0" max="300" placeholder="e.g. 120">
+        </div>
+        <div>
+          <label for="diastolicBp">Diastolic BP</label>
+          <input type="number" id="diastolicBp" min="0" max="200" placeholder="e.g. 80">
+        </div>
+        <div>
+          <label for="consciousness">Consciousness</label>
+          <select id="consciousness">
+            <option value="">Select</option>
+            <option>Alert</option>
+            <option>Responds to voice</option>
+            <option>Responds to pain</option>
+            <option>Unresponsive</option>
+          </select>
+        </div>
+      </div>
+    </fieldset>
+
+    <fieldset>
+      <legend>Symptoms &amp; Injury</legend>
+      <label>Symptoms (select all that apply)</label>
+      <div class="checkbox-list">
+        <label><input type="checkbox" value="Fever"> Fever</label>
+        <label><input type="checkbox" value="Cough"> Cough</label>
+        <label><input type="checkbox" value="Breathing difficulty"> Breathing difficulty</label>
+        <label><input type="checkbox" value="Vomiting/Diarrhoea"> Vomiting/Diarrhoea</label>
+        <label><input type="checkbox" value="Bleeding"> Bleeding</label>
+        <label><input type="checkbox" value="Body pain"> Body pain</label>
+        <label><input type="checkbox" value="Dizziness/Weakness"> Dizziness/Weakness</label>
+        <label><input type="checkbox" value="None"> None</label>
+      </div>
+      <div class="field-row" style="margin-top:10px;">
+        <div>
+          <label for="symptomsOther">Other symptoms <span class="hint">(optional)</span></label>
+          <input type="text" id="symptomsOther" placeholder="Describe anything not listed above">
+        </div>
+      </div>
+
+      <div class="field-row two-col" style="margin-top:10px;">
+        <div>
+          <label for="injurySeverity">Injury</label>
+          <select id="injurySeverity">
+            <option value="None">None</option>
+            <option value="Minor">Minor</option>
+            <option value="Moderate">Moderate</option>
+            <option value="Severe">Severe</option>
+          </select>
+        </div>
+        <div>
+          <label for="injuryDesc">Injury Description <span class="hint">(optional)</span></label>
+          <input type="text" id="injuryDesc" placeholder="e.g. cut on left arm">
+        </div>
+      </div>
+    </fieldset>
+
+    <fieldset>
+      <legend>Medical History</legend>
+      <label>Existing Conditions (select all that apply)</label>
+      <div class="checkbox-list">
+        <label><input type="checkbox" value="Diabetes"> Diabetes</label>
+        <label><input type="checkbox" value="Hypertension"> Hypertension</label>
+        <label><input type="checkbox" value="Asthma"> Asthma</label>
+        <label><input type="checkbox" value="Heart Disease"> Heart Disease</label>
+        <label><input type="checkbox" value="Pregnancy"> Pregnancy</label>
+        <label><input type="checkbox" value="Disability"> Disability</label>
+        <label><input type="checkbox" value="None"> None</label>
+      </div>
+      <div class="field-row" style="margin-top:10px;">
+        <div>
+          <label for="conditionsOther">Other conditions <span class="hint">(optional)</span></label>
+          <input type="text" id="conditionsOther" placeholder="Describe anything not listed above">
+        </div>
+      </div>
+
+      <div class="field-row" style="margin-top:10px;">
+        <label>Medication needed right now?</label>
+        <div class="radio-list">
+          <label><input type="radio" name="medNeed" value="Yes"> Yes</label>
+          <label><input type="radio" name="medNeed" value="No" checked> No</label>
+        </div>
+      </div>
+      <div class="field-row" style="margin-top:10px;">
+        <div>
+          <label for="medDetail">If yes, what medication? <span class="hint">(optional)</span></label>
+          <input type="text" id="medDetail" placeholder="e.g. insulin, paracetamol">
+        </div>
+      </div>
+    </fieldset>
+
+    <button type="submit" class="save-btn">Save Patient Record</button>
+  </form>
+
+  <section id="recordsSection">
+    <h2 id="recordsHeading">Saved on this kiosk (0)</h2>
+    <div class="records-actions">
+      <button type="button" id="exportCsvBtn">Export as CSV</button>
+      <button type="button" id="exportJsonBtn">Export as JSON</button>
+      <button type="button" id="clearAllBtn">Clear all records</button>
+    </div>
+    <div id="recordsTableWrap">
+      <p class="empty-note">No records saved yet on this kiosk.</p>
+    </div>
+  </section>
+
+</main>
+
+<footer>SahayaSetu — records are stored only on this device until relayed/synced. No internet required to use this form.</footer>
+
+<script>
+(function(){
+  const el = id => document.getElementById(id);
+  const STORAGE_KEY = 'sahayasetu_patient_records';
+  const CAMP_KEY = 'sahayasetu_kiosk_camp';
+  const COUNTER_KEY = 'sahayasetu_patient_counter';
+
+  // ---------- Kiosk camp setup ----------
+  function getKioskCamp(){ return localStorage.getItem(CAMP_KEY) || ''; }
+  function setKioskCamp(camp){ localStorage.setItem(CAMP_KEY, camp); }
+
+  function applyKioskCamp(){
+    const camp = getKioskCamp();
+    if (camp) {
+      el('kioskCampLabel').textContent = camp;
+      el('campId').value = camp;
+      el('campId').disabled = true;
+    } else {
+      el('kioskCampLabel').textContent = 'not set';
+      el('campId').disabled = false;
+    }
+  }
+
+  el('changeCampBtn').addEventListener('click', () => {
+    el('campId').disabled = false;
+    el('campId').focus();
+    setKioskCamp(''); // will be re-locked in on the next successful save
+  });
+
+  // ---------- Patient ID auto-generation ----------
+  function nextPatientId(){
+    const camp = el('campId').value || 'CAMP';
+    let counter = parseInt(localStorage.getItem(COUNTER_KEY) || '0', 10) + 1;
+    localStorage.setItem(COUNTER_KEY, counter);
+    const datePart = new Date().toISOString().slice(2,10).replace(/-/g,''); // YYMMDD
+    return `${camp}-${datePart}-${String(counter).padStart(4,'0')}`;
+  }
+
+  function resetIdAndTimestamp(){
+    el('patientId').value = nextPatientId();
+    el('timestamp').value = new Date().toLocaleString();
+  }
+
+  // ---------- Records storage ----------
+  function getRecords(){
+    try { return JSON.parse(localStorage.getItem(STORAGE_KEY)) || []; }
+    catch(e){ return []; }
+  }
+  function saveRecords(records){
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
+  }
+
+  const COLUMNS = ["Patient_ID","Name","Age","Sex","SpO2","Heart_Rate","Systolic_BP",
+    "Diastolic_BP","Body_Temperature","Symptoms","Injury","Consciousness",
+    "Existing_Conditions","Medication_Need","Emergency_Contact","Camp_ID","Timestamp"];
+
+  function renderRecords(){
+    const records = getRecords();
+    el('recordsHeading').textContent = `Saved on this kiosk (${records.length})`;
+    const wrap = el('recordsTableWrap');
+    if (records.length === 0) {
+      wrap.innerHTML = '<p class="empty-note">No records saved yet on this kiosk.</p>';
+      return;
+    }
+    let html = '<table><thead><tr><th>Patient ID</th><th>Name</th><th>Age</th><th>Camp</th><th>Timestamp</th><th>Actions</th></tr></thead><tbody>';
+    records.slice().reverse().forEach((r, revIdx) => {
+      const idx = records.length - 1 - revIdx;
+      html += `<tr>
+        <td>${r.Patient_ID}</td>
+        <td>${r.Name}</td>
+        <td>${r.Age}</td>
+        <td>${r.Camp_ID}</td>
+        <td>${r.Timestamp}</td>
+        <td class="actions"><button type="button" data-del="${idx}">Delete</button></td>
+      </tr>`;
+    });
+    html += '</tbody></table>';
+    wrap.innerHTML = html;
+    wrap.querySelectorAll('[data-del]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const records = getRecords();
+        records.splice(parseInt(btn.dataset.del,10), 1);
+        saveRecords(records);
+        renderRecords();
+      });
+    });
+  }
+
+  function checkedValues(name_or_selector){
+    return Array.from(document.querySelectorAll(name_or_selector + ':checked')).map(i => i.value);
+  }
+
+  function showConfirm(msg){
+    const box = el('confirmMsg');
+    box.textContent = msg;
+    box.classList.add('show');
+    setTimeout(() => box.classList.remove('show'), 4000);
+  }
+
+  // ---------- Form submit ----------
+  el('patientForm').addEventListener('submit', function(e){
+    e.preventDefault();
+
+    const campVal = el('campId').value;
+    if (!campVal) { alert('Please select a Camp ID.'); return; }
+    if (!el('name').value.trim()) { el('name').focus(); return; }
+    if (!el('age').value) { el('age').focus(); return; }
+    if (!el('sex').value) { el('sex').focus(); return; }
+
+    // lock the kiosk to this camp going forward
+    setKioskCamp(campVal);
+
+    let symptoms = checkedValues('.checkbox-list input[type=checkbox]');
+    // separate symptoms vs conditions lists by their fieldset
+    const symptomBoxes = Array.from(document.querySelectorAll('fieldset:nth-of-type(3) .checkbox-list input:checked')).map(i=>i.value);
+    const conditionBoxes = Array.from(document.querySelectorAll('fieldset:nth-of-type(4) .checkbox-list input:checked')).map(i=>i.value);
+
+    let symptomsText = symptomBoxes.join(', ');
+    if (el('symptomsOther').value.trim()) symptomsText += (symptomsText ? ', ' : '') + el('symptomsOther').value.trim();
+    if (!symptomsText) symptomsText = 'None';
+
+    let conditionsText = conditionBoxes.join(', ');
+    if (el('conditionsOther').value.trim()) conditionsText += (conditionsText ? ', ' : '') + el('conditionsOther').value.trim();
+    if (!conditionsText) conditionsText = 'None';
+
+    let injuryText = el('injurySeverity').value;
+    if (el('injuryDesc').value.trim()) injuryText += ` (${el('injuryDesc').value.trim()})`;
+
+    const medNeedYes = document.querySelector('input[name=medNeed]:checked').value === 'Yes';
+    let medText = medNeedYes ? 'Yes' : 'No';
+    if (medNeedYes && el('medDetail').value.trim()) medText += ` — ${el('medDetail').value.trim()}`;
+
+    const record = {
+      Patient_ID: el('patientId').value,
+      Name: el('name').value.trim(),
+      Age: el('age').value,
+      Sex: el('sex').value,
+      SpO2: el('spo2').value,
+      Heart_Rate: el('heartRate').value,
+      Systolic_BP: el('systolicBp').value,
+      Diastolic_BP: el('diastolicBp').value,
+      Body_Temperature: el('bodyTemp').value,
+      Symptoms: symptomsText,
+      Injury: injuryText,
+      Consciousness: el('consciousness').value,
+      Existing_Conditions: conditionsText,
+      Medication_Need: medText,
+      Emergency_Contact: el('emergencyContact').value.trim(),
+      Camp_ID: campVal,
+      Timestamp: el('timestamp').value
+    };
+
+    const records = getRecords();
+    records.push(record);
+    saveRecords(records);
+    renderRecords();
+
+    showConfirm(`Saved: ${record.Name} (${record.Patient_ID})`);
+    el('patientForm').reset();
+    applyKioskCamp();
+    resetIdAndTimestamp();
+    el('name').focus();
+  });
+
+  // ---------- Export ----------
+  function download(filename, text){
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([text], {type:'text/plain'}));
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+  }
+
+  el('exportCsvBtn').addEventListener('click', () => {
+    const records = getRecords();
+    if (records.length === 0) { alert('No records to export.'); return; }
+    const rows = [COLUMNS.join(',')];
+    records.forEach(r => {
+      rows.push(COLUMNS.map(c => {
+        const val = (r[c] ?? '').toString().replace(/"/g,'""');
+        return `"${val}"`;
+      }).join(','));
+    });
+    download(`sahayasetu_patients_${Date.now()}.csv`, rows.join('\n'));
+  });
+
+  el('exportJsonBtn').addEventListener('click', () => {
+    const records = getRecords();
+    if (records.length === 0) { alert('No records to export.'); return; }
+    download(`sahayasetu_patients_${Date.now()}.json`, JSON.stringify(records, null, 2));
+  });
+
+  el('clearAllBtn').addEventListener('click', () => {
+    if (getRecords().length === 0) { alert('No records to clear.'); return; }
+    if (confirm('Delete ALL records saved on this kiosk? This cannot be undone. Export first if you need a copy.')) {
+      saveRecords([]);
+      renderRecords();
+    }
+  });
+
+  // ---------- Init ----------
+  applyKioskCamp();
+  resetIdAndTimestamp();
+  renderRecords();
+})();
+</script>
+</body>
+</html>
