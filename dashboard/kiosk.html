@@ -1,427 +1,1013 @@
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>SahayaSetu — Camp Telemetry Kiosk (ESP-NOW)</title>
-  <style>
-    * {
-      box-sizing: border-box;
-    }
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SahayaSetu — Unified Field Kiosk</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
 
-    body {
-      margin: 0;
-      font-family: Arial, Helvetica, sans-serif;
-      font-size: 16px;
-      color: #111;
-      background: #ffffff;
-    }
+  body {
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 15px;
+    color: #111;
+    background: #f4f6f8;
+    min-height: 100vh;
+  }
 
-    header {
-      background: #14532d;
-      color: #fff;
-      padding: 14px 16px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 8px;
-    }
+  header {
+    background: #14532d;
+    color: #fff;
+    padding: 12px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.25);
+  }
 
-    header h1 {
-      font-size: 18px;
-      margin: 0;
-    }
+  header h1 { font-size: 17px; margin: 0; }
+  header .sub { font-size: 11px; opacity: 0.8; margin-top: 2px; }
 
-    header .nav-links {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
+  .serial-status {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
 
-    header .nav-links a {
-      color: #fff;
-      background: rgba(255, 255, 255, 0.2);
-      border: 1px solid rgba(255, 255, 255, 0.4);
-      padding: 6px 12px;
-      font-size: 13px;
-      font-weight: bold;
-      text-decoration: none;
-    }
+  .status-pill {
+    font-weight: bold;
+    font-size: 12px;
+    padding: 4px 12px;
+    border-radius: 20px;
+    border: 1px solid rgba(255,255,255,0.4);
+    background: rgba(255,255,255,0.1);
+    color: #fff;
+  }
+  .status-pill.online {
+    background: #dcfce7;
+    color: #14532d;
+    border-color: #16a34a;
+  }
 
-    header .nav-links a:hover {
-      background: rgba(255, 255, 255, 0.3);
-    }
+  .btn-connect {
+    font-size: 13px;
+    padding: 6px 14px;
+    cursor: pointer;
+    background: #fff;
+    border: 1px solid #333;
+    font-weight: bold;
+    border-radius: 6px;
+  }
+  .btn-connect:hover { background: #e5e5e5; }
 
-    main {
-      max-width: 900px;
-      margin: 0 auto;
-      padding: 16px;
-    }
+  .header-link {
+    color: #fff;
+    font-size: 12px;
+    font-weight: bold;
+    text-decoration: none;
+    background: rgba(255,255,255,0.2);
+    border: 1px solid rgba(255,255,255,0.4);
+    padding: 5px 10px;
+    border-radius: 5px;
+  }
+  .header-link:hover { background: rgba(255,255,255,0.3); }
 
-    fieldset {
-      border: 1px solid #999;
-      margin-bottom: 16px;
-      padding: 14px;
-      background: #fff;
-    }
+  /* Tab Navigation */
+  .tab-bar {
+    background: #1a6338;
+    display: flex;
+    gap: 2px;
+    padding: 0 20px;
+    border-bottom: 3px solid #0f3f22;
+  }
 
-    legend {
-      font-weight: bold;
-      font-size: 16px;
-      padding: 0 6px;
-    }
+  .tab-btn {
+    background: transparent;
+    border: none;
+    color: rgba(255,255,255,0.65);
+    padding: 10px 18px;
+    font-size: 13px;
+    font-weight: bold;
+    cursor: pointer;
+    border-bottom: 3px solid transparent;
+    margin-bottom: -3px;
+    transition: all 0.15s;
+  }
+  .tab-btn:hover { color: #fff; }
+  .tab-btn.active {
+    color: #fff;
+    border-bottom: 3px solid #4ade80;
+    background: rgba(255,255,255,0.05);
+  }
 
-    .field-row {
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 12px;
-      margin-bottom: 10px;
-    }
+  /* Main content */
+  main { max-width: 960px; margin: 0 auto; padding: 20px 16px; }
 
-    @media (min-width: 640px) {
-      .field-row.two-col {
-        grid-template-columns: 1fr 1fr;
-      }
-    }
+  .tab-pane { display: none; }
+  .tab-pane.active { display: block; }
 
-    label {
-      display: block;
-      font-weight: bold;
-      margin-bottom: 4px;
-      font-size: 14px;
-    }
+  /* Fieldsets */
+  fieldset {
+    border: 1px solid #ccc;
+    border-radius: 8px;
+    margin-bottom: 16px;
+    padding: 16px;
+    background: #fff;
+  }
+  legend {
+    font-weight: bold;
+    font-size: 15px;
+    padding: 0 8px;
+    color: #14532d;
+  }
 
-    .hint {
-      font-weight: normal;
-      color: #555;
-      font-size: 12px;
-    }
+  .field-row {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 12px;
+    margin-bottom: 10px;
+  }
+  @media (min-width: 600px) {
+    .field-row.two-col { grid-template-columns: 1fr 1fr; }
+    .field-row.three-col { grid-template-columns: 1fr 1fr 1fr; }
+  }
 
-    input[type=text],
-    input[type=number],
-    select {
-      width: 100%;
-      padding: 10px;
-      font-size: 16px;
-      border: 1px solid #888;
-      background: #fff;
-    }
+  label {
+    display: block;
+    font-weight: bold;
+    margin-bottom: 4px;
+    font-size: 13px;
+  }
+  .hint { font-weight: normal; color: #666; font-size: 11px; }
 
-    .checkbox-container {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      padding: 10px;
-      background: #f4f9f5;
-      border: 1px solid #c2e0cf;
-      margin-top: 10px;
-    }
+  input[type=text],
+  input[type=number],
+  input[type=tel],
+  select,
+  textarea {
+    width: 100%;
+    padding: 9px 10px;
+    font-size: 14px;
+    border: 1px solid #bbb;
+    border-radius: 6px;
+    background: #fff;
+  }
+  input[type=text]:focus,
+  input[type=number]:focus,
+  select:focus { outline: none; border-color: #14532d; }
+  input[readonly] { background: #f0f0f0; }
 
-    .checkbox-container input {
-      width: 20px;
-      height: 20px;
-    }
+  .checkbox-container {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px;
+    background: #f4f9f5;
+    border: 1px solid #c2e0cf;
+    border-radius: 6px;
+    margin-top: 10px;
+  }
+  .checkbox-container input { width: 18px; height: 18px; }
 
-    .checkbox-container label {
-      margin: 0;
-      font-size: 15px;
-      cursor: pointer;
-    }
+  .checkbox-list { display: flex; flex-wrap: wrap; gap: 10px 20px; }
+  .checkbox-list label {
+    font-weight: normal;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 14px;
+  }
+  .checkbox-list input { width: 18px; height: 18px; }
 
-    .status-bar {
-      background: #f0f4f1;
-      border: 1px solid #ccc;
-      padding: 10px 14px;
-      margin-bottom: 16px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 10px;
-    }
+  .radio-list { display: flex; gap: 20px; }
+  .radio-list label { font-weight: normal; display: flex; align-items: center; gap: 6px; }
+  .radio-list input { width: 18px; height: 18px; }
 
-    .status-pill {
-      font-weight: bold;
-      font-size: 13px;
-      padding: 4px 10px;
-      border: 1px solid #999;
-      background: #fff;
-    }
+  /* Buttons */
+  .transmit-btn {
+    width: 100%;
+    background: #14532d;
+    color: #fff;
+    border: none;
+    padding: 14px;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+    border-radius: 8px;
+    margin-top: 8px;
+  }
+  .transmit-btn:hover { background: #0f3f22; }
 
-    .status-pill.online {
-      background: #dcfce7;
-      color: #14532d;
-      border-color: #16a34a;
-    }
+  .save-btn {
+    width: 100%;
+    background: #14532d;
+    color: #fff;
+    border: none;
+    padding: 14px;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+    border-radius: 8px;
+  }
+  .save-btn:hover { background: #0f3f22; }
 
-    button.btn-connect {
-      font-size: 14px;
-      padding: 8px 14px;
-      cursor: pointer;
-      background: #ffffff;
-      border: 1px solid #333;
-      font-weight: bold;
-    }
+  .sync-btn {
+    background: #0f766e;
+    color: #fff;
+    border: none;
+    padding: 10px 18px;
+    font-size: 14px;
+    font-weight: bold;
+    cursor: pointer;
+    border-radius: 6px;
+    margin-bottom: 12px;
+  }
+  .sync-btn:hover { background: #0e5f59; }
+  .sync-btn.has-data { background: #10b981; }
 
-    button.btn-connect:hover {
-      background: #e5e5e5;
-    }
+  /* Console Box */
+  .console-box {
+    background: #111;
+    color: #4ade80;
+    font-family: Consolas, monospace;
+    font-size: 12.5px;
+    padding: 12px;
+    height: 200px;
+    overflow-y: auto;
+    border-radius: 6px;
+    white-space: pre-wrap;
+    line-height: 1.5;
+    border: 1px solid #333;
+  }
+  .c-time { color: #888; }
+  .c-err { color: #f87171; }
+  .c-succ { color: #4ade80; font-weight: bold; }
+  .c-info { color: #60a5fa; }
 
-    .transmit-btn {
-      width: 100%;
-      background: #14532d;
-      color: #fff;
-      border: none;
-      padding: 16px;
-      font-size: 18px;
-      font-weight: bold;
-      cursor: pointer;
-      margin-top: 10px;
-    }
+  /* Records Table */
+  .records-actions { margin-bottom: 10px; display: flex; gap: 8px; flex-wrap: wrap; }
+  .records-actions button {
+    font-size: 13px;
+    padding: 7px 14px;
+    cursor: pointer;
+    border: 1px solid #999;
+    background: #f0f0f0;
+    border-radius: 5px;
+  }
+  .records-actions button:hover { background: #e2e2e2; }
 
-    .transmit-btn:hover {
-      background: #0f3f22;
-    }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th, td { border: 1px solid #ccc; padding: 7px 9px; text-align: left; }
+  th { background: #e9f5ec; color: #14532d; }
+  td.actions button { padding: 3px 8px; font-size: 12px; cursor: pointer; }
 
-    .console-box {
-      background: #111;
-      color: #4ade80;
-      font-family: Consolas, monospace;
-      font-size: 13px;
-      padding: 12px;
-      height: 220px;
-      overflow-y: auto;
-      border: 1px solid #333;
-      white-space: pre-wrap;
-      line-height: 1.5;
-    }
+  .confirm-msg {
+    display: none;
+    background: #e6f4ea;
+    border: 1px solid #14532d;
+    padding: 10px 14px;
+    margin-bottom: 14px;
+    font-weight: bold;
+    border-radius: 6px;
+    color: #14532d;
+  }
+  .confirm-msg.show { display: block; }
+  .err-msg {
+    display: none;
+    background: #fee2e2;
+    border: 1px solid #ef4444;
+    padding: 10px 14px;
+    margin-bottom: 14px;
+    font-weight: bold;
+    border-radius: 6px;
+    color: #b91c1c;
+  }
+  .err-msg.show { display: block; }
 
-    .c-time {
-      color: #888;
-    }
-
-    .c-err {
-      color: #f87171;
-    }
-
-    .c-succ {
-      color: #4ade80;
-      font-weight: bold;
-    }
-
-    .c-info {
-      color: #60a5fa;
-    }
-  </style>
+  .empty-note { color: #777; font-size: 13px; padding: 10px 0; }
+  footer { text-align: center; font-size: 11px; color: #999; padding: 24px 0 32px; }
+</style>
 </head>
-
 <body>
 
-  <header>
-    <div>
-      <h1>SahayaSetu — Camp Telemetry Kiosk (ESP-NOW)</h1>
-      <div style="font-size:12px; opacity:0.9;">Path B: Coordinator Manual Summary → ESP-NOW Mesh</div>
-    </div>
-    <div class="nav-links">
-      <a href="../SahayaSetu_Patient_Registration_Kiosk.html">← Patient Registration Kiosk</a>
-      <a href="gov_dashboard.html">🏛️ Supabase Gov Dashboard →</a>
-      <a href="index.html">District Mesh Dashboard →</a>
-    </div>
-  </header>
+<header>
+  <div>
+    <h1>SahayaSetu — Unified Field Operations Kiosk</h1>
+    <div class="sub">Shelter Telemetry &amp; Patient Registration — ESP-NOW + Supabase Cloud</div>
+  </div>
+  <div class="serial-status">
+    <span id="serialStatusPill" class="status-pill">🔴 Serial Disconnected</span>
+    <button type="button" class="btn-connect" onclick="toggleSerialConnection()">🔌 Connect ESP32</button>
+    <a href="gov_dashboard.html" class="header-link">🏛️ Live Dashboard →</a>
+  </div>
+</header>
 
-  <main>
-    <!-- Serial Status Bar -->
-    <div class="status-bar">
-      <div>
-        <strong>USB Serial Connection Status:</strong>
-        <span id="serialStatusPill" class="status-pill">🔴 Disconnected</span>
+<div class="tab-bar">
+  <button class="tab-btn active" id="tabBtnTelemetry" onclick="switchTab('telemetry')">📡 Camp Telemetry (ESP-NOW)</button>
+  <button class="tab-btn" id="tabBtnPatient" onclick="switchTab('patient')">🏥 Patient Registration</button>
+  <button class="tab-btn" id="tabBtnRecords" onclick="switchTab('records')">📋 Saved Records</button>
+</div>
+
+<main>
+
+  <!-- ── TAB 1: Camp Telemetry ──────────────────────────────────────── -->
+  <div id="tabTelemetry" class="tab-pane active">
+
+    <fieldset>
+      <legend>Camp Location &amp; Coordinator Identity</legend>
+      <div class="field-row two-col">
+        <div>
+          <label for="shelterIdSelect">Shelter ID (Camp)</label>
+          <select id="shelterIdSelect">
+            <option value="CAMP-A">CAMP-A (Node A / Offline Sender)</option>
+            <option value="CAMP-B">CAMP-B (Node B / Gateway)</option>
+            <option value="CAMP-C">CAMP-C</option>
+            <option value="CAMP-D">CAMP-D</option>
+          </select>
+        </div>
+        <div>
+          <label for="coordIdInput">Coordinator ID / Name</label>
+          <input type="text" id="coordIdInput" value="CORD-101 (Anish)" placeholder="e.g. CORD-101">
+        </div>
       </div>
-      <button type="button" class="btn-connect" onclick="toggleSerialConnection()">🔌 Connect ESP32 Serial</button>
-    </div>
+    </fieldset>
 
-    <form onsubmit="event.preventDefault(); transmitPacket();">
+    <fieldset>
+      <legend>Shelter Summary Metrics (Coordinator-Attested)</legend>
+      <div class="field-row">
+        <div>
+          <label for="headcountInput">Total Shelter Headcount</label>
+          <input type="number" id="headcountInput" value="145" min="1" max="10000" required>
+        </div>
+      </div>
+      <div class="field-row two-col">
+        <div>
+          <label for="waterDaysInput">Water Days Remaining</label>
+          <input type="number" id="waterDaysInput" value="2" min="0" max="30" required>
+        </div>
+        <div>
+          <label for="foodDaysInput">Food Days Remaining</label>
+          <input type="number" id="foodDaysInput" value="3" min="0" max="30" required>
+        </div>
+      </div>
+      <div class="field-row">
+        <div>
+          <label for="medicalInput">Critical Medical Emergency Count</label>
+          <input type="number" id="medicalInput" value="1" min="0" max="100" required>
+        </div>
+      </div>
+      <div class="checkbox-container">
+        <input type="checkbox" id="verifiedCheck" checked>
+        <label for="verifiedCheck">Attested &amp; Verified by Designated Shelter Coordinator</label>
+      </div>
+    </fieldset>
+
+    <button type="button" class="transmit-btn" onclick="transmitTelemetryPacket()">
+      🚀 Transmit Telemetry via USB Serial (ESP-NOW Mesh)
+    </button>
+
+    <br><br>
+
+    <fieldset>
+      <legend>ESP32 Serial Console</legend>
+      <div class="console-box" id="consoleBox">[SYS] SahayaSetu Unified Kiosk Ready.
+[SYS] Click "Connect ESP32" in the header to attach your ESP32 board.</div>
+    </fieldset>
+
+  </div>
+
+  <!-- ── TAB 2: Patient Registration ───────────────────────────────── -->
+  <div id="tabPatient" class="tab-pane">
+
+    <div class="confirm-msg" id="patientConfirmMsg"></div>
+    <div class="err-msg" id="patientErrMsg"></div>
+
+    <form id="patientForm">
+
       <fieldset>
-        <legend>Camp Location & Coordinator Identity</legend>
+        <legend>Patient Identity</legend>
         <div class="field-row two-col">
           <div>
-            <label for="shelterIdSelect">Shelter ID (Camp)</label>
-            <select id="shelterIdSelect">
-              <option value="CAMP-A">CAMP-A (Laptop 1 / Node A)</option>
-              <option value="CAMP-B">CAMP-B (Laptop 2 / Node B)</option>
+            <label for="patientId">Patient ID <span class="hint">(auto-generated)</span></label>
+            <input type="text" id="patientId" readonly>
+          </div>
+          <div>
+            <label for="campId">Camp ID</label>
+            <select id="campId" required>
+              <option value="CAMP-A">CAMP-A</option>
+              <option value="CAMP-B">CAMP-B</option>
               <option value="CAMP-C">CAMP-C</option>
               <option value="CAMP-D">CAMP-D</option>
+              <option value="CAMP-E">CAMP-E</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="field-row two-col">
+          <div>
+            <label for="patName">Full Name *</label>
+            <input type="text" id="patName" required placeholder="e.g. Ravi Kumar">
+          </div>
+          <div>
+            <label for="emergencyContact">Emergency Contact</label>
+            <input type="tel" id="emergencyContact" placeholder="e.g. 9876543210">
+          </div>
+        </div>
+
+        <div class="field-row three-col">
+          <div>
+            <label for="age">Age *</label>
+            <input type="number" id="age" required min="0" max="120" placeholder="e.g. 34">
+          </div>
+          <div>
+            <label for="sex">Sex *</label>
+            <select id="sex" required>
+              <option value="">Select</option>
+              <option>Male</option>
+              <option>Female</option>
+              <option>Other</option>
             </select>
           </div>
           <div>
-            <label for="coordIdInput">Coordinator ID / Name</label>
-            <input type="text" id="coordIdInput" value="CORD-101 (Anish)" placeholder="e.g. CORD-101">
+            <label for="timestamp">Registered At</label>
+            <input type="text" id="timestamp" readonly>
           </div>
         </div>
       </fieldset>
 
       <fieldset>
-        <legend>Shelter Summary Metrics (Coordinator-Attested)</legend>
-        <div class="field-row">
+        <legend>Vitals</legend>
+        <div class="field-row three-col">
           <div>
-            <label for="headcountInput">Total Shelter Headcount</label>
-            <input type="number" id="headcountInput" value="145" min="1" max="10000" required>
+            <label for="spo2">SpO2 (%)</label>
+            <input type="number" id="spo2" min="0" max="100" placeholder="e.g. 96">
+          </div>
+          <div>
+            <label for="heartRate">Heart Rate (bpm)</label>
+            <input type="number" id="heartRate" min="0" max="300" placeholder="e.g. 88">
+          </div>
+          <div>
+            <label for="bodyTemp">Body Temperature (°F)</label>
+            <input type="number" step="0.1" id="bodyTemp" placeholder="e.g. 99.5">
           </div>
         </div>
-
-        <div class="field-row two-col">
+        <div class="field-row three-col">
           <div>
-            <label for="waterDaysInput">Water Days Remaining</label>
-            <input type="number" id="waterDaysInput" value="2" min="0" max="30" required>
+            <label for="systolicBp">Systolic BP</label>
+            <input type="number" id="systolicBp" min="0" max="300" placeholder="e.g. 120">
           </div>
           <div>
-            <label for="foodDaysInput">Food Days Remaining</label>
-            <input type="number" id="foodDaysInput" value="3" min="0" max="30" required>
+            <label for="diastolicBp">Diastolic BP</label>
+            <input type="number" id="diastolicBp" min="0" max="200" placeholder="e.g. 80">
           </div>
-        </div>
-
-        <div class="field-row">
           <div>
-            <label for="medicalInput">Critical Medical Emergency Count</label>
-            <input type="number" id="medicalInput" value="1" min="0" max="100" required>
+            <label for="consciousness">Consciousness</label>
+            <select id="consciousness">
+              <option value="">Select</option>
+              <option>Alert</option>
+              <option>Responds to voice</option>
+              <option>Responds to pain</option>
+              <option>Unresponsive</option>
+            </select>
           </div>
-        </div>
-
-        <div class="checkbox-container">
-          <input type="checkbox" id="verifiedCheck" checked>
-          <label for="verifiedCheck">Attested & Verified by Designated Shelter Coordinator</label>
         </div>
       </fieldset>
 
-      <button type="submit" class="transmit-btn">🚀 Transmit Summary Telemetry over Serial (ESP-NOW Mesh)</button>
+      <fieldset>
+        <legend>Symptoms &amp; Injury</legend>
+        <label>Symptoms (select all that apply)</label>
+        <div class="checkbox-list" id="symptomBoxes">
+          <label><input type="checkbox" value="Fever"> Fever</label>
+          <label><input type="checkbox" value="Cough"> Cough</label>
+          <label><input type="checkbox" value="Breathing difficulty"> Breathing difficulty</label>
+          <label><input type="checkbox" value="Vomiting/Diarrhoea"> Vomiting/Diarrhoea</label>
+          <label><input type="checkbox" value="Bleeding"> Bleeding</label>
+          <label><input type="checkbox" value="Body pain"> Body pain</label>
+          <label><input type="checkbox" value="Dizziness/Weakness"> Dizziness/Weakness</label>
+          <label><input type="checkbox" value="None"> None</label>
+        </div>
+        <div class="field-row" style="margin-top:10px;">
+          <div>
+            <label for="symptomsOther">Other symptoms <span class="hint">(optional)</span></label>
+            <input type="text" id="symptomsOther" placeholder="Describe anything not listed above">
+          </div>
+        </div>
+        <div class="field-row two-col" style="margin-top:10px;">
+          <div>
+            <label for="injurySeverity">Injury</label>
+            <select id="injurySeverity">
+              <option value="None">None</option>
+              <option value="Minor">Minor</option>
+              <option value="Moderate">Moderate</option>
+              <option value="Severe">Severe</option>
+            </select>
+          </div>
+          <div>
+            <label for="injuryDesc">Injury Description <span class="hint">(optional)</span></label>
+            <input type="text" id="injuryDesc" placeholder="e.g. cut on left arm">
+          </div>
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend>Medical History</legend>
+        <label>Existing Conditions (select all that apply)</label>
+        <div class="checkbox-list" id="conditionBoxes">
+          <label><input type="checkbox" value="Diabetes"> Diabetes</label>
+          <label><input type="checkbox" value="Hypertension"> Hypertension</label>
+          <label><input type="checkbox" value="Asthma"> Asthma</label>
+          <label><input type="checkbox" value="Heart Disease"> Heart Disease</label>
+          <label><input type="checkbox" value="Pregnancy"> Pregnancy</label>
+          <label><input type="checkbox" value="Disability"> Disability</label>
+          <label><input type="checkbox" value="None"> None</label>
+        </div>
+        <div class="field-row" style="margin-top:10px;">
+          <div>
+            <label for="conditionsOther">Other conditions <span class="hint">(optional)</span></label>
+            <input type="text" id="conditionsOther" placeholder="Describe anything not listed above">
+          </div>
+        </div>
+        <div class="field-row" style="margin-top:10px;">
+          <label>Medication needed right now?</label>
+          <div class="radio-list">
+            <label><input type="radio" name="medNeed" value="Yes"> Yes</label>
+            <label><input type="radio" name="medNeed" value="No" checked> No</label>
+          </div>
+        </div>
+        <div class="field-row" style="margin-top:10px;">
+          <div>
+            <label for="medDetail">If yes, what medication? <span class="hint">(optional)</span></label>
+            <input type="text" id="medDetail" placeholder="e.g. insulin, paracetamol">
+          </div>
+        </div>
+      </fieldset>
+
+      <button type="submit" class="save-btn">💾 Save Patient Record (Local)</button>
     </form>
 
-    <br>
+  </div>
 
-    <fieldset>
-      <legend>ESP32 Serial Protocol Console</legend>
-      <div class="console-box" id="consoleBox">[SYS] SahayaSetu Camp Telemetry Kiosk Ready.
-        [SYS] Click "Connect ESP32 Serial" to attach your ESP32 board (Node A or Node B).</div>
-    </fieldset>
-  </main>
+  <!-- ── TAB 3: Saved Records ─────────────────────────────────────── -->
+  <div id="tabRecords" class="tab-pane">
 
-  <script>
-    let port = null;
-    let writer = null;
-    let reader = null;
-    let keepReading = false;
+    <div class="confirm-msg" id="syncConfirmMsg"></div>
 
-    function log(msg, cls = '') {
-      const box = document.getElementById('consoleBox');
-      const timeStr = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
-      const line = `<span class="c-time">[${timeStr}]</span> <span class="${cls}">${msg}</span>\n`;
-      box.innerHTML += line;
-      box.scrollTop = box.scrollHeight;
+    <div class="records-actions">
+      <button type="button" id="syncCloudBtn" class="sync-btn" onclick="syncToCloud()">
+        ☁️ Sync to Supabase Cloud (0 Unsynced)
+      </button>
+      <button type="button" id="exportCsvBtn">Export CSV</button>
+      <button type="button" id="exportJsonBtn">Export JSON</button>
+      <button type="button" id="clearAllBtn">Clear All</button>
+    </div>
+
+    <h3 id="recordsHeading" style="margin-bottom:10px; font-size:15px;">Saved on this kiosk (0)</h3>
+    <div id="recordsTableWrap">
+      <p class="empty-note">No records saved yet. Register patients in the Patient Registration tab.</p>
+    </div>
+
+  </div>
+
+</main>
+
+<footer>SahayaSetu — records are stored only on this device until synced. No internet required for patient registration.</footer>
+
+<script>
+  // ── Supabase Config ───────────────────────────────────────────────
+  const SUPABASE_URL      = 'https://fhgktczuremvbgynelmo.supabase.co';
+  const SUPABASE_ANON_KEY = 'sb_publishable_f_jNci2ZW-j_uhe3KQ8ERg_iPaOY5xZ';
+
+  // ── Tab Switching ────────────────────────────────────────────────
+  function switchTab(name) {
+    ['telemetry','patient','records'].forEach(t => {
+      document.getElementById('tab' + t.charAt(0).toUpperCase() + t.slice(1)).classList.toggle('active', t === name);
+      document.getElementById('tabBtn' + t.charAt(0).toUpperCase() + t.slice(1)).classList.toggle('active', t === name);
+    });
+    if (name === 'records') renderRecords();
+  }
+
+  // ── Web Serial State ──────────────────────────────────────────────
+  let port = null;
+  let writer = null;
+  let reader = null;
+  let keepReading = false;
+
+  function log(msg, cls = '') {
+    const box = document.getElementById('consoleBox');
+    const t = new Date().toLocaleTimeString([], {hour:'2-digit', minute:'2-digit', second:'2-digit'});
+    box.innerHTML += `<span class="c-time">[${t}]</span> <span class="${cls}">${msg}</span>\n`;
+    box.scrollTop = box.scrollHeight;
+  }
+
+  async function closeSerialGracefully() {
+    keepReading = false;
+    try { if (reader) { await reader.cancel(); reader.releaseLock(); } } catch(e) {}
+    try { if (writer) { await writer.close(); writer.releaseLock(); } } catch(e) {}
+    try { if (port)   { await port.close(); } } catch(e) {}
+    port = null; writer = null; reader = null;
+  }
+
+  async function toggleSerialConnection() {
+    if (port) {
+      await closeSerialGracefully();
+      document.getElementById('serialStatusPill').className = 'status-pill';
+      document.getElementById('serialStatusPill').innerHTML = '🔴 Serial Disconnected';
+      log('Disconnected from ESP32 Serial port.', 'c-info');
+      return;
     }
 
-    async function toggleSerialConnection() {
-      if (port) {
-        keepReading = false;
-        if (reader) await reader.cancel();
-        if (writer) await writer.close();
-        await port.close();
-        port = null; writer = null; reader = null;
-        document.getElementById('serialStatusPill').className = 'status-pill';
-        document.getElementById('serialStatusPill').innerHTML = '🔴 Disconnected';
-        log('Disconnected from ESP32 Serial port.', 'c-info');
-        return;
-      }
+    if (!('serial' in navigator)) {
+      alert('Web Serial API not supported. Use Chrome or Edge.');
+      return;
+    }
 
-      if (!("serial" in navigator)) {
-        alert("Web Serial API is not supported in this browser. Please use Chrome, Edge, Brave, or Opera.");
-        return;
+    try {
+      log('Requesting USB Serial port from browser...', 'c-info');
+      port = await navigator.serial.requestPort();
+      await port.open({ baudRate: 115200 });
+
+      try { await port.setSignals({ dataTerminalReady: true, requestToSend: false }); } catch(e) {}
+
+      const enc = new TextEncoderStream();
+      enc.readable.pipeTo(port.writable);
+      writer = enc.writable.getWriter();
+
+      document.getElementById('serialStatusPill').className = 'status-pill online';
+      document.getElementById('serialStatusPill').innerHTML = '🟢 Serial Connected @ 115200';
+      log('Connected to ESP32 @ 115200 baud!', 'c-succ');
+
+      listenSerial();
+
+    } catch (err) {
+      log('Serial connection failed: ' + err.message, 'c-err');
+      if (err.name === 'InvalidStateError' || err.message.includes('open')) {
+        log('⚠️ Hint: Close Arduino Serial Monitor or other tabs using this COM port.', 'c-info');
       }
+      port = null;
+    }
+  }
+
+  async function listenSerial() {
+    keepReading = true;
+    let lineBuffer = '';
+
+    while (port && port.readable && keepReading) {
+      const dec = new TextDecoderStream();
+      port.readable.pipeTo(dec.writable);
+      reader = dec.readable.getReader();
 
       try {
-        log('Requesting USB Serial Port from browser...', 'c-info');
-        port = await navigator.serial.requestPort();
-        await port.open({ baudRate: 115200 });
-
-        const textEncoder = new TextEncoderStream();
-        textEncoder.readable.pipeTo(port.writable);
-        writer = textEncoder.writable.getWriter();
-
-        document.getElementById('serialStatusPill').className = 'status-pill online';
-        document.getElementById('serialStatusPill').innerHTML = '🟢 Connected @ 115200 Baud';
-        log('Successfully connected to ESP32 Serial port @ 115200 baud!', 'c-succ');
-
-        listenSerial();
-      } catch (err) {
-        log('Serial connection failed: ' + err.message, 'c-err');
-      }
-    }
-
-    async function listenSerial() {
-      keepReading = true;
-      while (port && port.readable && keepReading) {
-        const textDecoder = new TextDecoderStream();
-        const readableStreamClosed = port.readable.pipeTo(textDecoder.writable);
-        reader = textDecoder.readable.getReader();
-
-        try {
-          while (true) {
-            const { value, done } = await reader.read();
-            if (done) break;
-            if (value) {
-              log('[ESP32 RX] ' + value.trim(), 'c-info');
+        while (true) {
+          const { value, done } = await reader.read();
+          if (done) break;
+          if (value) {
+            lineBuffer += value;
+            const lines = lineBuffer.split('\n');
+            lineBuffer = lines.pop();
+            for (const line of lines) {
+              const trimmed = line.trim();
+              if (trimmed.length > 0) {
+                log('[ESP32 RX] ' + trimmed, 'c-info');
+              }
             }
           }
-        } catch (err) {
-          log('Error reading serial: ' + err.message, 'c-err');
-        } finally {
-          reader.releaseLock();
         }
+      } catch (err) {
+        log('Serial read error: ' + err.message, 'c-err');
+      } finally {
+        try { reader.releaseLock(); } catch(e) {}
       }
     }
+  }
 
-    async function transmitPacket() {
-      const payload = {
-        camp_id: document.getElementById('shelterIdSelect').value,
-        coordinator_id: document.getElementById('coordIdInput').value.trim() || 'CORD-101',
-        headcount: parseInt(document.getElementById('headcountInput').value) || 0,
-        water_days: parseInt(document.getElementById('waterDaysInput').value) || 0,
-        food_days: parseInt(document.getElementById('foodDaysInput').value) || 0,
-        medical_emergencies: parseInt(document.getElementById('medicalInput').value) || 0,
-        is_verified: document.getElementById('verifiedCheck').checked ? 1 : 0
-      };
+  // ── Tab 1: Transmit Telemetry ─────────────────────────────────────
+  async function transmitTelemetryPacket() {
+    const campId             = document.getElementById('shelterIdSelect').value;
+    const coordinatorId      = document.getElementById('coordIdInput').value.trim() || 'CORD-101';
+    const headcount          = parseInt(document.getElementById('headcountInput').value) || 0;
+    const waterDays          = parseInt(document.getElementById('waterDaysInput').value) || 0;
+    const foodDays           = parseInt(document.getElementById('foodDaysInput').value) || 0;
+    const medicalEmergencies = parseInt(document.getElementById('medicalInput').value) || 0;
+    const isVerified         = document.getElementById('verifiedCheck').checked ? 1 : 0;
 
-      const jsonStr = JSON.stringify(payload);
-      log('Preparing packet transmission...', 'c-info');
-      log('JSON Payload -> ' + jsonStr);
+    const payload = {
+      shelter_id: campId,
+      camp_id: campId,
+      coordinator_id: coordinatorId,
+      headcount, water_days: waterDays, food_days: foodDays,
+      medical_emergencies: medicalEmergencies,
+      is_verified: isVerified
+    };
 
-      if (writer) {
-        try {
-          await writer.write(jsonStr + '\n');
-          log('🔌 [SENT VIA SERIAL] Successfully transmitted JSON string to USB Serial port!', 'c-succ');
-        } catch (err) {
-          log('Failed to write to Serial port: ' + err.message, 'c-err');
+    const jsonStr = JSON.stringify(payload);
+
+    if (writer) {
+      try {
+        await writer.write(jsonStr + '\n');
+        log('🔌 [SERIAL TX] Sent to ESP32: ' + jsonStr, 'c-succ');
+        // Switch to console tab so user can see response
+        switchTab('telemetry');
+      } catch (err) {
+        log('Serial write error: ' + err.message, 'c-err');
+      }
+    } else {
+      log('⚠️ ESP32 not connected — sending directly to Supabase Cloud...', 'c-info');
+      const supabasePayload = [{
+        shelter_id: campId, coordinator_id: coordinatorId,
+        headcount, water_days: waterDays, food_days: foodDays,
+        medical_emergencies: medicalEmergencies,
+        is_verified: isVerified === 1,
+        hop_count: 0, relay_path: 'WebClient(Direct)',
+        packet_id: Math.floor(Math.random() * 90000) + 10000,
+        gateway_mac: 'BROWSER-DIRECT'
+      }];
+
+      try {
+        const res = await fetch(`${SUPABASE_URL}/rest/v1/telemetry`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'apikey': SUPABASE_ANON_KEY,
+            'Authorization': `Bearer ${SUPABASE_ANON_KEY}`,
+            'Prefer': 'return=minimal'
+          },
+          body: JSON.stringify(supabasePayload)
+        });
+        if (res.ok) {
+          log('🌐 [SUPABASE DIRECT] Ingested telemetry record into Supabase cloud!', 'c-succ');
+        } else {
+          log('Supabase Error (' + res.status + '): ' + await res.text(), 'c-err');
         }
+      } catch (err) {
+        log('Network Error: ' + err.message, 'c-err');
+      }
+    }
+  }
+
+  // ── Tab 2: Patient Registration ───────────────────────────────────
+  const STORAGE_KEY  = 'sahayasetu_patient_records';
+  const CAMP_KEY     = 'sahayasetu_kiosk_camp';
+  const COUNTER_KEY  = 'sahayasetu_patient_counter';
+
+  const COLUMNS = ['Patient_ID','Name','Age','Sex','SpO2','Heart_Rate','Systolic_BP',
+    'Diastolic_BP','Body_Temperature','Symptoms','Injury','Consciousness',
+    'Existing_Conditions','Medication_Need','Emergency_Contact','Camp_ID','Timestamp'];
+
+  function getRecords() {
+    try { return JSON.parse(localStorage.getItem(STORAGE_KEY)) || []; }
+    catch(e) { return []; }
+  }
+  function saveRecords(records) { localStorage.setItem(STORAGE_KEY, JSON.stringify(records)); }
+
+  function nextPatientId() {
+    const camp = document.getElementById('campId').value || 'CAMP';
+    let counter = parseInt(localStorage.getItem(COUNTER_KEY) || '0', 10) + 1;
+    localStorage.setItem(COUNTER_KEY, counter);
+    const datePart = new Date().toISOString().slice(2,10).replace(/-/g,'');
+    return `${camp}-${datePart}-${String(counter).padStart(4,'0')}`;
+  }
+
+  function resetIdAndTimestamp() {
+    document.getElementById('patientId').value = nextPatientId();
+    document.getElementById('timestamp').value = new Date().toLocaleString();
+  }
+
+  function showPatientConfirm(msg, isErr = false) {
+    const confBox = document.getElementById('patientConfirmMsg');
+    const errBox  = document.getElementById('patientErrMsg');
+    if (isErr) {
+      errBox.textContent = msg;
+      errBox.classList.add('show');
+      setTimeout(() => errBox.classList.remove('show'), 5000);
+    } else {
+      confBox.textContent = msg;
+      confBox.classList.add('show');
+      setTimeout(() => confBox.classList.remove('show'), 4000);
+    }
+  }
+
+  document.getElementById('patientForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+
+    const campVal = document.getElementById('campId').value;
+    if (!campVal) { showPatientConfirm('Please select a Camp ID.', true); return; }
+    if (!document.getElementById('patName').value.trim()) { document.getElementById('patName').focus(); return; }
+    if (!document.getElementById('age').value) { document.getElementById('age').focus(); return; }
+    if (!document.getElementById('sex').value) { document.getElementById('sex').focus(); return; }
+
+    localStorage.setItem(CAMP_KEY, campVal);
+
+    const symptomBoxes = Array.from(document.querySelectorAll('#symptomBoxes input:checked')).map(i => i.value);
+    const conditionBoxes = Array.from(document.querySelectorAll('#conditionBoxes input:checked')).map(i => i.value);
+
+    let symptomsText = symptomBoxes.join(', ');
+    const sympOther = document.getElementById('symptomsOther').value.trim();
+    if (sympOther) symptomsText += (symptomsText ? ', ' : '') + sympOther;
+    if (!symptomsText) symptomsText = 'None';
+
+    let conditionsText = conditionBoxes.join(', ');
+    const condOther = document.getElementById('conditionsOther').value.trim();
+    if (condOther) conditionsText += (conditionsText ? ', ' : '') + condOther;
+    if (!conditionsText) conditionsText = 'None';
+
+    let injuryText = document.getElementById('injurySeverity').value;
+    const injDesc = document.getElementById('injuryDesc').value.trim();
+    if (injDesc) injuryText += ` (${injDesc})`;
+
+    const medNeedYes = document.querySelector('input[name=medNeed]:checked').value === 'Yes';
+    let medText = medNeedYes ? 'Yes' : 'No';
+    const medDet = document.getElementById('medDetail').value.trim();
+    if (medNeedYes && medDet) medText += ` — ${medDet}`;
+
+    const record = {
+      Patient_ID: document.getElementById('patientId').value,
+      Name: document.getElementById('patName').value.trim(),
+      Age: document.getElementById('age').value,
+      Sex: document.getElementById('sex').value,
+      SpO2: document.getElementById('spo2').value,
+      Heart_Rate: document.getElementById('heartRate').value,
+      Systolic_BP: document.getElementById('systolicBp').value,
+      Diastolic_BP: document.getElementById('diastolicBp').value,
+      Body_Temperature: document.getElementById('bodyTemp').value,
+      Symptoms: symptomsText,
+      Injury: injuryText,
+      Consciousness: document.getElementById('consciousness').value,
+      Existing_Conditions: conditionsText,
+      Medication_Need: medText,
+      Emergency_Contact: document.getElementById('emergencyContact').value.trim(),
+      Camp_ID: campVal,
+      Timestamp: document.getElementById('timestamp').value,
+      synced: false
+    };
+
+    const records = getRecords();
+    records.push(record);
+    saveRecords(records);
+    updateSyncCounter();
+
+    showPatientConfirm(`✅ Saved: ${record.Name} (${record.Patient_ID})`);
+    document.getElementById('patientForm').reset();
+
+    // Re-apply locked camp
+    const lockedCamp = localStorage.getItem(CAMP_KEY);
+    if (lockedCamp) document.getElementById('campId').value = lockedCamp;
+
+    resetIdAndTimestamp();
+    document.getElementById('patName').focus();
+  });
+
+  // ── Tab 3: Records ───────────────────────────────────────────────
+  function updateSyncCounter() {
+    const unsynced = getRecords().filter(r => !r.synced).length;
+    const btn = document.getElementById('syncCloudBtn');
+    btn.textContent = `☁️ Sync to Supabase Cloud (${unsynced} Unsynced)`;
+    btn.classList.toggle('has-data', unsynced > 0);
+  }
+
+  function renderRecords() {
+    const records = getRecords();
+    document.getElementById('recordsHeading').textContent = `Saved on this kiosk (${records.length})`;
+    const wrap = document.getElementById('recordsTableWrap');
+
+    if (records.length === 0) {
+      wrap.innerHTML = '<p class="empty-note">No records saved yet. Register patients in the Patient Registration tab.</p>';
+      return;
+    }
+
+    let html = '<table><thead><tr><th>Patient ID</th><th>Name</th><th>Age</th><th>Camp</th><th>Timestamp</th><th>Cloud</th><th>Actions</th></tr></thead><tbody>';
+    records.slice().reverse().forEach((r, revIdx) => {
+      const idx = records.length - 1 - revIdx;
+      html += `<tr>
+        <td>${r.Patient_ID}</td>
+        <td>${r.Name}</td>
+        <td>${r.Age}</td>
+        <td>${r.Camp_ID}</td>
+        <td>${r.Timestamp}</td>
+        <td>${r.synced ? '✅ Synced' : '⏳ Pending'}</td>
+        <td class="actions"><button type="button" data-del="${idx}">Delete</button></td>
+      </tr>`;
+    });
+    html += '</tbody></table>';
+    wrap.innerHTML = html;
+
+    wrap.querySelectorAll('[data-del]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const recs = getRecords();
+        recs.splice(parseInt(btn.dataset.del, 10), 1);
+        saveRecords(recs);
+        renderRecords();
+        updateSyncCounter();
+      });
+    });
+  }
+
+  async function syncToCloud() {
+    let records = getRecords();
+    let unsynced = records.filter(r => !r.synced);
+
+    if (unsynced.length === 0) {
+      if (records.length === 0) {
+        alert('No patient records saved yet. Register a patient first!');
+        return;
+      }
+      if (!confirm('All records already synced. Force re-sync ALL ' + records.length + ' record(s)?')) return;
+      unsynced = records;
+    }
+
+    const syncBox = document.getElementById('syncConfirmMsg');
+    syncBox.textContent = `Syncing ${unsynced.length} record(s) to Supabase Cloud...`;
+    syncBox.classList.add('show');
+
+    const supabasePayload = unsynced.map(r => ({
+      patient_id: r.Patient_ID, name: r.Name,
+      age: parseInt(r.Age) || null, sex: r.Sex,
+      spo2: r.SpO2, heart_rate: r.Heart_Rate,
+      systolic_bp: r.Systolic_BP, diastolic_bp: r.Diastolic_BP,
+      body_temperature: r.Body_Temperature,
+      symptoms: r.Symptoms, injury: r.Injury,
+      consciousness: r.Consciousness,
+      existing_conditions: r.Existing_Conditions,
+      medication_need: r.Medication_Need,
+      emergency_contact: r.Emergency_Contact,
+      camp_id: r.Camp_ID, timestamp: r.Timestamp
+    }));
+
+    try {
+      const res = await fetch(`${SUPABASE_URL}/rest/v1/patients`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'apikey': SUPABASE_ANON_KEY,
+          'Authorization': `Bearer ${SUPABASE_ANON_KEY}`,
+          'Prefer': 'return=representation'
+        },
+        body: JSON.stringify(supabasePayload)
+      });
+
+      if (res.ok) {
+        records.forEach(r => { r.synced = true; });
+        saveRecords(records);
+        renderRecords();
+        updateSyncCounter();
+        syncBox.textContent = `✅ Successfully synced ${unsynced.length} patient record(s) to Supabase!`;
+        setTimeout(() => syncBox.classList.remove('show'), 5000);
       } else {
-        log('⚠️ Serial port not connected. Falling back to direct HTTP POST to server.js...', 'c-info');
-        try {
-          const res = await fetch('/api/telemetry', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: jsonStr
-          });
-          const data = await res.json();
-          if (res.ok) {
-            log('🌐 [FALLBACK: SENT VIA HTTP] Direct HTTP POST Success -> Ingested Record ID: #' + data.record_id, 'c-succ');
-          } else {
-            log('HTTP POST Error: ' + (data.error || 'Server returned error'), 'c-err');
-          }
-        } catch (err) {
-          log('HTTP POST Network Error: ' + err.message, 'c-err');
-        }
+        const errText = await res.text();
+        syncBox.classList.remove('show');
+        alert('Supabase Sync Failed: ' + errText);
       }
+    } catch (err) {
+      syncBox.classList.remove('show');
+      alert('Network Error: ' + err.message + '. Records remain stored locally.');
     }
-  </script>
-</body>
+  }
 
+  // Export helpers
+  function download(filename, text) {
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([text], {type:'text/plain'}));
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+  }
+
+  document.getElementById('exportCsvBtn').addEventListener('click', () => {
+    const records = getRecords();
+    if (!records.length) { alert('No records to export.'); return; }
+    const rows = [COLUMNS.join(',')];
+    records.forEach(r => {
+      rows.push(COLUMNS.map(c => `"${(r[c] ?? '').toString().replace(/"/g,'""')}"`).join(','));
+    });
+    download(`sahayasetu_patients_${Date.now()}.csv`, rows.join('\n'));
+  });
+
+  document.getElementById('exportJsonBtn').addEventListener('click', () => {
+    const records = getRecords();
+    if (!records.length) { alert('No records to export.'); return; }
+    download(`sahayasetu_patients_${Date.now()}.json`, JSON.stringify(records, null, 2));
+  });
+
+  document.getElementById('clearAllBtn').addEventListener('click', () => {
+    if (!getRecords().length) { alert('No records to clear.'); return; }
+    if (confirm('Delete ALL records saved on this kiosk? This cannot be undone. Export first if needed.')) {
+      saveRecords([]);
+      renderRecords();
+      updateSyncCounter();
+    }
+  });
+
+  // ── Init ──────────────────────────────────────────────────────────
+  resetIdAndTimestamp();
+  const lockedCamp = localStorage.getItem(CAMP_KEY);
+  if (lockedCamp) document.getElementById('campId').value = lockedCamp;
+  updateSyncCounter();
+</script>
+</body>
 </html>

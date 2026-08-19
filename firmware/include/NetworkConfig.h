@@ -16,11 +16,15 @@ static const uint8_t MAC_NODE_A[6] = {0xB4, 0xBF, 0xE9, 0x00, 0x49, 0xC8};
 static const uint8_t MAC_NODE_B[6] = {0x00, 0x70, 0x07, 0x2D, 0x33, 0x70};
 
 // ─── Wi-Fi Credentials (Node B connects to hotspot / router) ─────────
-#define DEMO_WIFI_SSID     "YOUR_HOTSPOT_NAME"
-#define DEMO_WIFI_PASSWORD "YOUR_HOTSPOT_PASSWORD"
+#define DEMO_WIFI_SSID     "Nothing Phone (3a)_6860"
+#define DEMO_WIFI_PASSWORD "qwertyuiop"
 
-// ─── Backend Server Endpoint (Laptop 3 running server.js) ────────────
-// Replace 192.168.1.100 with Laptop 3's actual local IP on your network
-#define BACKEND_SERVER_URL "http://192.168.1.100:3000/api/telemetry"
+// ─── Supabase Cloud REST Endpoint & Credentials ─────────────────────
+#define SUPABASE_URL        "https://fhgktczuremvbgynelmo.supabase.co"
+#define SUPABASE_ANON_KEY   "sb_publishable_f_jNci2ZW-j_uhe3KQ8ERg_iPaOY5xZ"
+#define SUPABASE_REST_URL   "https://fhgktczuremvbgynelmo.supabase.co/rest/v1/telemetry"
+
+// Optional Local Fallback URL
+#define BACKEND_SERVER_URL  "http://10.20.115.191:3000/api/telemetry"
 
 #endif // NETWORK_CONFIG_H

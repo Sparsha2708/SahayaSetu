@@ -55,6 +55,34 @@
       "relay_path": "NodeA->NodeC",
       "packet_id": 0,
       "received_at": "2026-08-18T14:42:27.607Z"
+    },
+    {
+      "id": 1787148537671,
+      "shelter_id": "CAMP-B",
+      "coordinator_id": "CORD-101 (Anish)",
+      "headcount": 300,
+      "water_days": 2,
+      "food_days": 3,
+      "medical_emergencies": 1,
+      "is_verified": true,
+      "hop_count": 1,
+      "relay_path": "NodeB(Local)",
+      "packet_id": 1,
+      "received_at": "2026-08-19T14:08:57.671Z"
+    },
+    {
+      "id": 1787148579062,
+      "shelter_id": "CAMP-B",
+      "coordinator_id": "CORD-101 (Anish)",
+      "headcount": 475,
+      "water_days": 2,
+      "food_days": 3,
+      "medical_emergencies": 1,
+      "is_verified": true,
+      "hop_count": 1,
+      "relay_path": "NodeB(Local)",
+      "packet_id": 2,
+      "received_at": "2026-08-19T14:09:39.062Z"
     }
   ],
   "shelterState": {
@@ -70,6 +98,19 @@
       "relay_path": "NodeA->NodeC",
       "last_updated": "2026-08-18T14:42:27.607Z",
       "packet_id": 0
+    },
+    "CAMP-B": {
+      "shelter_id": "CAMP-B",
+      "coordinator_id": "CORD-101 (Anish)",
+      "headcount": 475,
+      "water_days": 2,
+      "food_days": 3,
+      "medical_emergencies": 1,
+      "is_verified": true,
+      "hop_count": 1,
+      "relay_path": "NodeB(Local)",
+      "last_updated": "2026-08-19T14:09:39.062Z",
+      "packet_id": 2
     }
   }
 }

@@ -70,7 +70,7 @@ void processSerialInput() {
   pkt.magic     = SAHAYA_MAGIC;
   pkt.packet_id = packetSequence++;
 
-  const char* shelter = doc["shelter_id"]     | "CAMP-A";
+  const char* shelter = doc["shelter_id"] | doc["camp_id"] | "CAMP-A";
   const char* coord   = doc["coordinator_id"] | "CORD-101";
   strncpy(pkt.shelter_id,     shelter, sizeof(pkt.shelter_id)     - 1);
   strncpy(pkt.coordinator_id, coord,   sizeof(pkt.coordinator_id) - 1);
@@ -112,7 +112,8 @@ void setup() {
     return;
   }
 
-  esp_now_register_send_cb(OnDataSent);
+  // Cast to esp_now_send_cb_t to support both ESP32 Core 2.x and 3.x signatures
+  esp_now_register_send_cb((esp_now_send_cb_t)OnDataSent);
   registerPeerB();
 
   Serial.println("[NODE_A] Ready — listening for USB Serial JSON from Laptop 1 …");
