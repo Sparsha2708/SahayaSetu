@@ -1,17 +1,3 @@
-/*
- * ═══════════════════════════════════════════════════════════════════
- *  SahayaSetu — Node B Firmware  (Camp B Kiosk + Gateway ESP32)
- * ═══════════════════════════════════════════════════════════════════
- *  Features:
- *    1. Read local Camp B Serial JSON from Laptop 2 (kiosk.html)
- *    2. Receive incoming ESP-NOW packets from Node A (offline camp)
- *    3. LittleFS Flash Queue (/queue.jsonl) buffers all incoming data
- *    4. Async & ISR-Safe Sync Engine:
- *       - Interrupt-safe ESP-NOW buffering (prevents stack crash/reboot)
- *       - Automatic HTTPS upload to Supabase when Wi-Fi is connected
- *       - Safe flash memory queueing & automatic retry on network loss
- * ═══════════════════════════════════════════════════════════════════
- */
 
 #include <WiFi.h>
 #include <WiFiClientSecure.h>
@@ -22,7 +8,7 @@
 #include "../include/SahayaProtocol.h"
 #include "../include/NetworkConfig.h"
 
-// ─── Constants & Globals ─────────────────────────────────────────────
+// ΓöÇΓöÇΓöÇ Constants & Globals ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ
 #define QUEUE_FILE       "/queue.jsonl"
 #define TEMP_QUEUE_FILE  "/temp_queue.jsonl"
 #define MAX_QUEUE_BYTES  (500 * 1024) // 500 KB limit
@@ -36,13 +22,13 @@ static bool     triggerSync  = false;
 static volatile bool     hasRelayPacket = false;
 static ShelterDataPacket relayPktBuffer;
 
-// ─── Forward Declarations ────────────────────────────────────────────
+// ΓöÇΓöÇΓöÇ Forward Declarations ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ
 void trySyncQueue();
 
-// ─── Supabase HTTPS POST Single Record Helper ────────────────────────
+// ΓöÇΓöÇΓöÇ Supabase HTTPS POST Single Record Helper ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ
 bool postJsonToSupabase(const String& jsonPayload) {
   if (WiFi.status() != WL_CONNECTED) {
-    Serial.println("[NODE_B] [SUPABASE] POST aborted — Wi-Fi is not connected.");
+    Serial.println("[NODE_B] [SUPABASE] POST aborted ΓÇö Wi-Fi is not connected.");
     return false;
   }
 
@@ -77,7 +63,7 @@ bool postJsonToSupabase(const String& jsonPayload) {
   return success;
 }
 
-// ─── Queue Sync Routine (Reads /queue.jsonl line-by-line) ────────────
+// ΓöÇΓöÇΓöÇ Queue Sync Routine (Reads /queue.jsonl line-by-line) ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ
 void trySyncQueue() {
   if (isSyncing) return;
 
@@ -147,7 +133,7 @@ void trySyncQueue() {
   isSyncing = false;
 }
 
-// ─── Queue-In Logic (Append record to LittleFS /queue.jsonl) ─────────
+// ΓöÇΓöÇΓöÇ Queue-In Logic (Append record to LittleFS /queue.jsonl) ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ
 void queueRecord(const char* shelter_id,
                  const char* coordinator_id,
                  uint16_t    headcount,
@@ -213,18 +199,18 @@ void queueRecord(const char* shelter_id,
   }
 }
 
-// ─── Job 2: ESP-NOW Receive Callback (Interrupt-Safe) ───────────────
+// ΓöÇΓöÇΓöÇ Job 2: ESP-NOW Receive Callback (Interrupt-Safe) ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ
 void OnDataRecv(const uint8_t *mac_addr, const uint8_t *incomingData, int len) {
   if (len != sizeof(ShelterDataPacket)) return;
 
-  // Quickly copy into RAM buffer — NEVER do file I/O or network calls in ISR!
+  // Quickly copy into RAM buffer ΓÇö NEVER do file I/O or network calls in ISR!
   if (!hasRelayPacket) {
     memcpy((void*)&relayPktBuffer, incomingData, sizeof(ShelterDataPacket));
     hasRelayPacket = true;
   }
 }
 
-// ─── Process Buffered ESP-NOW Relayed Packet in Main Loop ───────────
+// ΓöÇΓöÇΓöÇ Process Buffered ESP-NOW Relayed Packet in Main Loop ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ
 void processPendingRelay() {
   if (!hasRelayPacket) return;
 
@@ -252,7 +238,7 @@ void processPendingRelay() {
               pkt.packet_id);
 }
 
-// ─── Job 1: Read Local Camp B Serial JSON from Laptop 2 ─────────────
+// ΓöÇΓöÇΓöÇ Job 1: Read Local Camp B Serial JSON from Laptop 2 ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ
 void processLocalSerialInput() {
   if (!Serial.available()) return;
 
@@ -276,20 +262,20 @@ void processLocalSerialInput() {
   uint8_t  is_verified = doc["is_verified"]         | 1;
   uint16_t pktId      = localSeq++;
 
-  Serial.println("[NODE_B] [LOCAL] Camp B Serial JSON received — queuing record ...");
+  Serial.println("[NODE_B] [LOCAL] Camp B Serial JSON received ΓÇö queuing record ...");
 
   queueRecord(shelter, coord, headcount,
               water_days, food_days, medical,
               is_verified, 0, "NodeB(Local)", pktId);
 }
 
-// ─── setup() ────────────────────────────────────────────────────────
+// ΓöÇΓöÇΓöÇ setup() ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ
 void setup() {
   Serial.begin(115200);
   delay(1000);
 
   Serial.println("\n==============================================");
-  Serial.println("  SahayaSetu — Node B  (Camp B + Gateway)");
+  Serial.println("  SahayaSetu ΓÇö Node B  (Camp B + Gateway)");
   Serial.println("  Storage: LittleFS Flash Queue (/queue.jsonl)");
   Serial.println("  Sync: Supabase Cloud REST (HTTPS)");
   Serial.println("==============================================");
@@ -310,10 +296,12 @@ void setup() {
 
   // AP+STA allows ESP-NOW and Wi-Fi to coexist on the same radio
   WiFi.mode(WIFI_AP_STA);
+  delay(100); // Let radio hardware fully initialize — without this the MAC
+              // can read as 00:00:00:00:00:00 on a cold boot
   Serial.printf("[NODE_B] MAC Address: %s\n", WiFi.macAddress().c_str());
 
   // Connect to Wi-Fi / Hotspot for internet uplink
-  Serial.printf("[NODE_B] Connecting to Wi-Fi: %s …\n", DEMO_WIFI_SSID);
+  Serial.printf("[NODE_B] Connecting to Wi-Fi: %s ΓÇª\n", DEMO_WIFI_SSID);
   WiFi.begin(DEMO_WIFI_SSID, DEMO_WIFI_PASSWORD);
 
   int attempts = 0;
@@ -325,12 +313,19 @@ void setup() {
 
   if (WiFi.status() == WL_CONNECTED) {
     wasConnected = true;
+    Serial.printf("\n[NODE_B] Wi-Fi connected! IP: %s | Channel: %d\n",
+                  WiFi.localIP().toString().c_str(), WiFi.channel());
+    triggerSync = true;
+    if (WiFi.status() == WL_CONNECTED) {
+    wasConnected = true;
     Serial.printf("\n[NODE_B] Wi-Fi connected! IP: %s\n",
                   WiFi.localIP().toString().c_str());
+    Serial.printf("[NODE_B] WiFi channel: %d\n", WiFi.channel());   // <-- add this
     triggerSync = true;
+}
   } else {
     wasConnected = false;
-    Serial.println("\n[NODE_B] [STATUS: OFFLINE] Wi-Fi offline — records will queue safely in LittleFS flash.");
+    Serial.println("\n[NODE_B] [STATUS: OFFLINE] Wi-Fi offline ΓÇö records will queue safely in LittleFS flash.");
   }
 
   // Initialize ESP-NOW
@@ -341,10 +336,10 @@ void setup() {
 
   // Cast to esp_now_recv_cb_t to support both ESP32 Core 2.x and 3.x signatures
   esp_now_register_recv_cb((esp_now_recv_cb_t)OnDataRecv);
-  Serial.println("[NODE_B] Ready — listening for Serial AND ESP-NOW …");
+  Serial.println("[NODE_B] Ready ΓÇö listening for Serial AND ESP-NOW ΓÇª");
 }
 
-// ─── loop() ─────────────────────────────────────────────────────────
+// ΓöÇΓöÇΓöÇ loop() ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ
 void loop() {
   // Job 1: Check for local Serial JSON from kiosk
   processLocalSerialInput();
