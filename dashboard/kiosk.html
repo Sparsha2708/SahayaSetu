@@ -10,13 +10,13 @@
   body {
     font-family: Arial, Helvetica, sans-serif;
     font-size: 15px;
-    color: #111;
-    background: #f4f6f8;
+    color: #1e293b;
+    background: #e6f0fa;
     min-height: 100vh;
   }
 
   header {
-    background: #14532d;
+    background: #333333;
     color: #fff;
     padding: 12px 20px;
     display: flex;
@@ -27,7 +27,7 @@
     position: sticky;
     top: 0;
     z-index: 100;
-    box-shadow: 0 2px 8px rgba(0,0,0,0.25);
+    box-shadow: 0 2px 8px rgba(0,0,0,0.15);
   }
 
   header h1 { font-size: 17px; margin: 0; }
@@ -50,9 +50,9 @@
     color: #fff;
   }
   .status-pill.online {
-    background: #dcfce7;
-    color: #14532d;
-    border-color: #16a34a;
+    background: #d1fae5;
+    color: #065f46;
+    border-color: #10b981;
   }
 
   .btn-connect {
@@ -60,37 +60,38 @@
     padding: 6px 14px;
     cursor: pointer;
     background: #fff;
-    border: 1px solid #333;
+    border: 1px solid #cbd5e1;
     font-weight: bold;
     border-radius: 6px;
+    color: #1e293b;
   }
-  .btn-connect:hover { background: #e5e5e5; }
+  .btn-connect:hover { background: #f1f5f9; }
 
   .header-link {
     color: #fff;
     font-size: 12px;
     font-weight: bold;
     text-decoration: none;
-    background: rgba(255,255,255,0.2);
-    border: 1px solid rgba(255,255,255,0.4);
+    background: rgba(255,255,255,0.15);
+    border: 1px solid rgba(255,255,255,0.3);
     padding: 5px 10px;
     border-radius: 5px;
   }
-  .header-link:hover { background: rgba(255,255,255,0.3); }
+  .header-link:hover { background: rgba(255,255,255,0.25); }
 
   /* Tab Navigation */
   .tab-bar {
-    background: #1a6338;
+    background: #262626;
     display: flex;
     gap: 2px;
     padding: 0 20px;
-    border-bottom: 3px solid #0f3f22;
+    border-bottom: 3px solid #171717;
   }
 
   .tab-btn {
     background: transparent;
     border: none;
-    color: rgba(255,255,255,0.65);
+    color: rgba(255,255,255,0.7);
     padding: 10px 18px;
     font-size: 13px;
     font-weight: bold;
@@ -102,7 +103,7 @@
   .tab-btn:hover { color: #fff; }
   .tab-btn.active {
     color: #fff;
-    border-bottom: 3px solid #4ade80;
+    border-bottom: 3px solid #3b82f6;
     background: rgba(255,255,255,0.05);
   }
 
@@ -114,7 +115,7 @@
 
   /* Fieldsets */
   fieldset {
-    border: 1px solid #ccc;
+    border: 1px solid #cbd5e1;
     border-radius: 8px;
     margin-bottom: 16px;
     padding: 16px;
@@ -124,7 +125,7 @@
     font-weight: bold;
     font-size: 15px;
     padding: 0 8px;
-    color: #14532d;
+    color: #1e293b;
   }
 
   .field-row {
@@ -144,7 +145,7 @@
     margin-bottom: 4px;
     font-size: 13px;
   }
-  .hint { font-weight: normal; color: #666; font-size: 11px; }
+  .hint { font-weight: normal; color: #64748b; font-size: 11px; }
 
   input[type=text],
   input[type=number],
@@ -154,26 +155,28 @@
     width: 100%;
     padding: 9px 10px;
     font-size: 14px;
-    border: 1px solid #bbb;
+    border: 1px solid #cbd5e1;
     border-radius: 6px;
     background: #fff;
+    color: #1e293b;
   }
   input[type=text]:focus,
   input[type=number]:focus,
-  select:focus { outline: none; border-color: #14532d; }
-  input[readonly] { background: #f0f0f0; }
+  select:focus,
+  textarea:focus { outline: none; border-color: #3b82f6; }
+  input[readonly] { background: #f8fafc; color: #64748b; }
 
   .checkbox-container {
     display: flex;
     align-items: center;
     gap: 10px;
     padding: 10px;
-    background: #f4f9f5;
-    border: 1px solid #c2e0cf;
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
     border-radius: 6px;
     margin-top: 10px;
   }
-  .checkbox-container input { width: 18px; height: 18px; }
+  .checkbox-container input { width: 18px; height: 18px; accent-color: #3b82f6; }
 
   .checkbox-list { display: flex; flex-wrap: wrap; gap: 10px 20px; }
   .checkbox-list label {
@@ -183,16 +186,16 @@
     gap: 6px;
     font-size: 14px;
   }
-  .checkbox-list input { width: 18px; height: 18px; }
+  .checkbox-list input { width: 18px; height: 18px; accent-color: #3b82f6; }
 
   .radio-list { display: flex; gap: 20px; }
   .radio-list label { font-weight: normal; display: flex; align-items: center; gap: 6px; }
-  .radio-list input { width: 18px; height: 18px; }
+  .radio-list input { width: 18px; height: 18px; accent-color: #3b82f6; }
 
   /* Buttons */
   .transmit-btn {
     width: 100%;
-    background: #14532d;
+    background: #3b82f6;
     color: #fff;
     border: none;
     padding: 14px;
@@ -202,11 +205,11 @@
     border-radius: 8px;
     margin-top: 8px;
   }
-  .transmit-btn:hover { background: #0f3f22; }
+  .transmit-btn:hover { background: #2563eb; }
 
   .save-btn {
     width: 100%;
-    background: #14532d;
+    background: #3b82f6;
     color: #fff;
     border: none;
     padding: 14px;
@@ -215,7 +218,7 @@
     cursor: pointer;
     border-radius: 8px;
   }
-  .save-btn:hover { background: #0f3f22; }
+  .save-btn:hover { background: #2563eb; }
 
   .sync-btn {
     background: #0f766e;

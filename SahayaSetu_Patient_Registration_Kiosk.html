@@ -4,20 +4,30 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>SahayaSetu — Patient Registration</title>
-<style>
-  /* Plain, functional styling only. No animations, gradients, or shadows. */
+<style>  /* Clean, consistent styling matching Dashboard & Presentation. */
+  :root{
+    --bg:#e6f0fa;
+    --header-bg:#333333;
+    --accent:#3b82f6;
+    --accent-dark:#2563eb;
+    --card:#ffffff;
+    --line:#cbd5e1;
+    --ink:#1e293b;
+    --muted:#64748b;
+  }
   * { box-sizing: border-box; }
   body {
     margin: 0;
     font-family: Arial, Helvetica, sans-serif;
     font-size: 16px;
-    color: #111;
-    background: #ffffff;
+    color: var(--ink);
+    background: var(--bg);
   }
   header {
-    background: #14532d;
+    background: var(--header-bg);
     color: #fff;
     padding: 14px 16px;
+  }
   header .nav-links {
     display: flex;
     align-items: center;
@@ -25,49 +35,59 @@
   }
   header .nav-links a, header .nav-links button {
     color: #fff;
-    background: rgba(255,255,255,0.2);
-    border: 1px solid rgba(255,255,255,0.4);
+    background: rgba(255,255,255,0.1);
+    border: 1px solid rgba(255,255,255,0.2);
     padding: 6px 12px;
     font-size: 13px;
     font-weight: bold;
     text-decoration: none;
     cursor: pointer;
+    border-radius: 4px;
   }
   header .nav-links a:hover, header .nav-links button:hover {
-    background: rgba(255,255,255,0.3);
+    background: rgba(255,255,255,0.2);
   }
 
   main { max-width: 900px; margin: 0 auto; padding: 16px; }
 
   fieldset {
-    border: 1px solid #999;
+    background: var(--card);
+    border: 1px solid var(--line);
     margin-bottom: 16px;
-    padding: 12px;
+    padding: 16px;
+    border-radius: 8px;
   }
-  legend { font-weight: bold; font-size: 16px; padding: 0 6px; }
+  legend { font-weight: bold; font-size: 16px; padding: 0 6px; color: var(--ink); background: var(--card); }
 
   .field-row {
     display: grid;
     grid-template-columns: 1fr;
     gap: 12px;
-    margin-bottom: 10px;
+    margin-bottom: 12px;
   }
   @media (min-width: 640px) {
     .field-row.two-col { grid-template-columns: 1fr 1fr; }
     .field-row.three-col { grid-template-columns: 1fr 1fr 1fr; }
   }
 
-  label { display: block; font-weight: bold; margin-bottom: 4px; font-size: 14px; }
-  .hint { font-weight: normal; color: #555; font-size: 12px; }
+  label { display: block; font-weight: bold; margin-bottom: 4px; font-size: 14px; color: var(--ink); }
+  .hint { font-weight: normal; color: var(--muted); font-size: 12px; margin-top: 2px;}
 
   input[type=text], input[type=number], input[type=tel], select, textarea {
     width: 100%;
     padding: 10px;
-    font-size: 16px;
-    border: 1px solid #888;
+    font-size: 15px;
+    border: 1px solid var(--line);
+    border-radius: 4px;
     background: #fff;
+    color: var(--ink);
   }
-  input[readonly] { background: #eee; }
+  input[readonly] { background: #f8fafc; color: var(--muted); }
+  input:focus, select:focus, textarea:focus {
+    outline: 2px solid var(--accent);
+    outline-offset: -1px;
+    border-color: var(--accent);
+  }
 
   .checkbox-list { display: flex; flex-wrap: wrap; gap: 10px 20px; }
   .checkbox-list label {
@@ -77,55 +97,62 @@
     gap: 6px;
     font-size: 15px;
   }
-  .checkbox-list input { width: 20px; height: 20px; }
+  .checkbox-list input { width: 18px; height: 18px; accent-color: var(--accent); }
 
   .radio-list { display: flex; gap: 20px; }
   .radio-list label { font-weight: normal; display: flex; align-items: center; gap: 6px; }
-  .radio-list input { width: 20px; height: 20px; }
+  .radio-list input { width: 18px; height: 18px; accent-color: var(--accent); }
 
   button {
-    font-size: 16px;
-    padding: 12px 18px;
+    font-size: 15px;
+    padding: 10px 16px;
     cursor: pointer;
-    border: 1px solid #333;
-    background: #f0f0f0;
+    border: 1px solid var(--line);
+    background: var(--card);
+    border-radius: 4px;
+    color: var(--ink);
+    font-weight: 500;
   }
-  button:hover { background: #e2e2e2; }
+  button:hover { background: #f1f5f9; }
 
   .save-btn {
     width: 100%;
-    background: #14532d;
+    background: var(--accent);
     color: #fff;
     border: none;
-    padding: 16px;
-    font-size: 18px;
+    padding: 14px;
+    font-size: 16px;
     font-weight: bold;
+    border-radius: 6px;
+    margin-top: 8px;
   }
-  .save-btn:hover { background: #0f3f22; }
+  .save-btn:hover { background: var(--accent-dark); }
 
   .confirm-msg {
     display: none;
-    background: #e6f4ea;
-    border: 1px solid #14532d;
-    padding: 10px;
+    background: #d1fae5;
+    border: 1px solid #10b981;
+    color: #065f46;
+    padding: 12px;
     margin-bottom: 14px;
     font-weight: bold;
+    border-radius: 6px;
   }
   .confirm-msg.show { display: block; }
 
-  #recordsSection { margin-top: 30px; border-top: 3px solid #333; padding-top: 16px; }
-  #recordsSection h2 { font-size: 16px; }
-  .records-actions { margin-bottom: 10px; display: flex; gap: 8px; flex-wrap: wrap; }
+  #recordsSection { margin-top: 30px; border-top: 2px solid var(--line); padding-top: 20px; }
+  #recordsSection h2 { font-size: 18px; margin-top: 0; }
+  .records-actions { margin-bottom: 12px; display: flex; gap: 8px; flex-wrap: wrap; }
 
-  table { width: 100%; border-collapse: collapse; font-size: 13px; }
-  th, td { border: 1px solid #999; padding: 6px 8px; text-align: left; }
-  th { background: #eee; }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; background: var(--card); }
+  th, td { border: 1px solid var(--line); padding: 8px 10px; text-align: left; }
+  th { background: var(--header-bg); color: #fff; font-weight: 600; }
   td.actions { white-space: nowrap; }
   td.actions button { padding: 4px 8px; font-size: 12px; }
 
-  .empty-note { color: #555; font-size: 13px; padding: 8px 0; }
+  .empty-note { color: var(--muted); font-size: 14px; padding: 12px 0; }
 
-  footer { text-align: center; font-size: 11px; color: #777; padding: 20px 0 30px; }
+  footer { text-align: center; font-size: 12px; color: var(--muted); padding: 20px 0 30px; }
 </style>
 </head>
 <body>
