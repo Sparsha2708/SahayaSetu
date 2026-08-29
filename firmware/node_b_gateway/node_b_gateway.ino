@@ -315,17 +315,11 @@ void setup() {
     wasConnected = true;
     Serial.printf("\n[NODE_B] Wi-Fi connected! IP: %s | Channel: %d\n",
                   WiFi.localIP().toString().c_str(), WiFi.channel());
+    Serial.printf("[NODE_B] ==> Ensure ESPNOW_WIFI_CHANNEL in NetworkConfig.h is set to %d on Node A!\n", WiFi.channel());
     triggerSync = true;
-    if (WiFi.status() == WL_CONNECTED) {
-    wasConnected = true;
-    Serial.printf("\n[NODE_B] Wi-Fi connected! IP: %s\n",
-                  WiFi.localIP().toString().c_str());
-    Serial.printf("[NODE_B] WiFi channel: %d\n", WiFi.channel());   // <-- add this
-    triggerSync = true;
-}
   } else {
     wasConnected = false;
-    Serial.println("\n[NODE_B] [STATUS: OFFLINE] Wi-Fi offline ΓÇö records will queue safely in LittleFS flash.");
+    Serial.printf("\n[NODE_B] [STATUS: OFFLINE] Wi-Fi offline — records will queue safely in LittleFS flash. (Current Radio Channel: %d)\n", WiFi.channel());
   }
 
   // Initialize ESP-NOW
@@ -336,10 +330,10 @@ void setup() {
 
   // Cast to esp_now_recv_cb_t to support both ESP32 Core 2.x and 3.x signatures
   esp_now_register_recv_cb((esp_now_recv_cb_t)OnDataRecv);
-  Serial.println("[NODE_B] Ready ΓÇö listening for Serial AND ESP-NOW ΓÇª");
+  Serial.println("[NODE_B] Ready — listening for Serial AND ESP-NOW …");
 }
 
-// ΓöÇΓöÇΓöÇ loop() ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ
+// ─── loop() ──────────────────────────────────────────────────────────────────
 void loop() {
   // Job 1: Check for local Serial JSON from kiosk
   processLocalSerialInput();
@@ -351,7 +345,9 @@ void loop() {
   bool isConnected = (WiFi.status() == WL_CONNECTED);
   if (isConnected && !wasConnected) {
     wasConnected = true;
-    Serial.printf("\n[NODE_B] [WIFI: RECONNECTED] Online! IP: %s\n", WiFi.localIP().toString().c_str());
+    Serial.printf("\n[NODE_B] [WIFI: RECONNECTED] Online! IP: %s | Channel: %d\n", 
+                  WiFi.localIP().toString().c_str(), WiFi.channel());
+    Serial.printf("[NODE_B] ==> Ensure ESPNOW_WIFI_CHANNEL in NetworkConfig.h is set to %d on Node A!\n", WiFi.channel());
     Serial.println("[NODE_B] [AUTO-RETRY] Network restored! Triggering queue sync to Supabase...");
     triggerSync = true;
   } else if (!isConnected && wasConnected) {
