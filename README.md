@@ -30,7 +30,7 @@ SahayaSetu digitizes the 2018 Kerala flood ham-radio coordinator model. During n
 
 ---
 
-## 📂 Project Structure
+##  Project Structure
 
 ```
 SahayaSetu/
@@ -57,7 +57,7 @@ SahayaSetu/
 
 ---
 
-## ⚡ Quick Start Guide
+##  Quick Start Guide
 
 ### 1. Running the Central Backend & Dashboard (Laptop 3)
 
@@ -97,7 +97,7 @@ Open **`http://localhost:3000`** on Laptop 3 to view the Central District Comman
 
 ---
 
-## 🏆 Demo Staging Checklist
+## Demo Staging Checklist
 
 1. **Laptop 1 (Camp A) Test:** Transmit from Laptop 1 $\rightarrow$ Node A $\rightarrow$ ESP-NOW $\rightarrow$ Node B $\rightarrow$ Laptop 3 Backend. Verify `CAMP-A` record appears live on Command Dashboard.
 2. **Laptop 2 (Camp B) Test:** Transmit from Laptop 2 $\rightarrow$ Node B (Serial) $\rightarrow$ Wi-Fi $\rightarrow$ Laptop 3 Backend. Verify `CAMP-B` record appears live on Command Dashboard.
